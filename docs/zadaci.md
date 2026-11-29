@@ -8,6 +8,11 @@ Funkcionalni obilazak TC-a i Konfiguracija su gotovi. Rad je zastao dok traje NV
 1. Dokumentacije: README (hrvatski i engleski), HTML priručnik po jeziku (dvostruki Insert+F1; početak u docs\prirucnik-hr.md), pregled pomoći u skripti.
 2. Installera: Inno Setup po dogovoru niže ("Dogovor za installer") i Skladiste\installer\predlozak.iss.
 
+## Napomena iz NVDA projekta (Gordan, 2026-11-29)
+
+- Sys Info (izbornik Naredbe, odmah uz Usklađivanje mapa) nije čitljiv; Gordan na njega nailazi u prolazu. Prvo se mjeri i rješava u NVDA dodatku, pa isto ovdje.
+- Virtualni pregled (NVDA Alt+Shift+V, review.py) za višestruko preimenovanje i usklađivanje mapa: isti pregled ovdje, konačna tipka ista za oba čitača (Insert+Shift+V slobodan u JAWS-u 2025).
+
 ## Gotovo
 
 - Prošireni Insert u TC-u označava, numerički ostaje JAWS tipka (TOTALCMD64.jcf).
