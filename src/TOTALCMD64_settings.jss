@@ -40,7 +40,8 @@ EndFunction
 ; into the user's TOTALCMD64.jcf (TcApplyInsertKeys).
 
 int function TcSelectKey ()
-return StringToInt (IniReadString (tcSettingsSection, tcSelectKeySetting, "0", tcSettingsFile))
+; default "None": Space marks, both Insert keys stay JAWS keys (author, 2026-12-01)
+return StringToInt (IniReadString (tcSettingsSection, tcSelectKeySetting, tcSelectKeyDefault, tcSettingsFile))
 EndFunction
 
 int function TcDoublePressSelects ()

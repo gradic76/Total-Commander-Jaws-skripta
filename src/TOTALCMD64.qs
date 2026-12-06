@@ -42,7 +42,7 @@
 				<Dependents>
 					<Dependent ID="TcSettings.SelectUsage"/>
 				</Dependents>
-				<SettingsFile Section="NonJCFOptions" Name="TcSelectKey"/>
+				<SettingsFile Section="NonJCFOptions" Name="TcSelectKey" DefaultValue="3"/>
 			</Setting>
 			<!-- Usage: "Inactive" while Selection key is "Both" or "None"; the scripts set it
 			     when Selection key changes (TcUsageDependeeChanged, TOTALCMD64_settings.jss) -->
@@ -52,7 +52,7 @@
 					<Value ID="TcSettings.SelectUsage.double"/>
 					<Value ID="TcSettings.SelectUsage.inactive"/>
 				</Values>
-				<SettingsFile Section="NonJCFOptions" Name="TcSelectUsage"
+				<SettingsFile Section="NonJCFOptions" Name="TcSelectUsage" DefaultValue="2"
 					OnDependeeChangedEvent="TcUsageDependeeChanged"/>
 			</Setting>
 		</Category>

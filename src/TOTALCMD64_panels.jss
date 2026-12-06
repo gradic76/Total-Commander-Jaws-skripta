@@ -781,26 +781,38 @@ if sStatus then
 endIf
 EndFunction
 
-void function TcSayMarkResult ()
-var string sStatus
-if !TcIsFileListFocused () then
-	return
-endIf
-let sStatus = TcPanelStatus (GetFocus ())
-if sStatus then
-	Say (TcStatusCounts (sStatus), OT_ITEM_STATE)
-endIf
-TcSayListItemName ()
-EndFunction
-
 void function TcMarkAndMove ()
-; Passes the key to TC, then speaks the result once TC has updated the list and status line.
-TypeCurrentScriptKey ()
+; Insert marks the item and moves down, like Down Arrow. Said is the item just marked or
+; unmarked, its new state after its name, then the item reached ("Datoteka 1 selected,
+; Datoteka 2"): "selected" before the next name sounded as if the next item were marked,
+; and the counts slowed long runs of Insert (author, 2026-12-01); they stay on
+; Insert+Page Down.
+var
+	string sName,
+	int bWasMarked
 if !TcIsFileListFocused () then
+	TypeCurrentScriptKey ()
 	return
 endIf
+let sName = TcListRowName (GetObjectName ())
+let bWasMarked = GetControlAttributes () & CTRL_SELECTED
+TypeCurrentScriptKey ()
 let giTcInsertTick = GetTickCount ()
-ScheduleFunction ("TcSayMarkResult", tcMarkResultDelay)
+; ".." cannot be marked: TC only moves on, so the item reached is said
+if sName == tcUpDir then
+	ScheduleFunction ("TcSayListItemName", tcMarkResultDelay)
+	return
+endIf
+; the name first, its new state after it, so the state belongs to that name; then the
+; item reached, which the next Insert would mark (author, 2026-12-01: without it the user
+; did not know what comes next)
+Say (sName, OT_LINE)
+if bWasMarked then
+	Say (cscNotSelected, OT_ITEM_STATE)
+else
+	IndicateControlState (WT_LISTBOXITEM, CTRL_SELECTED)
+endIf
+ScheduleFunction ("TcSayListItemName", tcMarkResultDelay)
 EndFunction
 
 Script TcInsertMark ()

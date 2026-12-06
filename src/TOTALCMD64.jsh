@@ -54,6 +54,8 @@ const
 	tcSelectKeyNumeric = 1,
 	tcSelectKeyBoth = 2,
 	tcSelectKeyNone = 3,
+	; default of Advanced selection key: None (author, 2026-12-01)
+	tcSelectKeyDefault = "3",
 	; Usage list in Quick Settings: single, double, then "Inactive"; the real choice is kept
 	; while Usage is inactive (TcUsageDependeeChanged)
 	tcUsageInactiveIndex = 2,

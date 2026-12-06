@@ -464,15 +464,25 @@ endIf
 ProgressBarChangedEvent (hProgress, sName, sValue)
 EndFunction
 
+Void Function NameChangedEvent (handle hwnd, int objId, int childId, int nObjType,
+	string sOldName, string sNewName)
+; Space in a file panel: TC renames the focused item, and JAWS read the whole new row
+; ("Karavans ? 30.11.2026 12:48 ----", with tabs; window handle 0; probe 2026-12-01). The
+; mark is said by ObjStateChangedEvent, the size is on Alt+1 (author: silence).
+if TcIsFileListFocused ()
+&& StringContains (sNewName, tcColumnDelim) then
+	return
+endIf
+NameChangedEvent (hwnd, objId, childId, nObjType, sOldName, sNewName)
+EndFunction
+
 void function FocusChangedEventEx (handle hwndFocus, int nObject, int nChild,
 	handle hwndPrevFocus, int nPrevObject, int nPrevChild,
 	int nChangeDepth)
-; When TC rewrites the focused row (folder size computed after Space), JAWS reports
-; a focus change to the same item and would speak the whole row. Only the new size
-; is spoken, and only if the row really changed since it was last spoken.
-var
-	string sRow,
-	string sSize
+; When TC rewrites the focused row (folder size computed after Space, view change), JAWS
+; reports a focus change to the same item and would speak the whole row. Nothing is said:
+; the computed size used to be spoken, but after Space the author wants silence; the size
+; is on Alt+1 (2026-12-01).
 TcSayHistoryName (hwndFocus)
 ; the Insert keys chosen in Quick Settings, while Total Commander has the focus
 TcApplyInsertKeys ()
@@ -480,18 +490,7 @@ if hwndFocus == hwndPrevFocus
 && nChild == nPrevChild
 && GetWindowClass (hwndFocus) == wcTcFileList
 && IsPCCursor () then
-	let sRow = GetObjectName ()
-	if sRow != gsTcLastRow then
-		let gsTcLastRow = sRow
-		; a view change rewrites the row too; the size is meant only for folder sizes
-		if GetTickCount () - giTcViewKeyTick < tcStateEchoTicks then
-			return
-		endIf
-		let sSize = StringSegment (sRow, tcColumnDelim, 2)
-		if StringContainsChars (sSize, tcDigits) then
-			Say (sSize, OT_LINE)
-		endIf
-	endIf
+	let gsTcLastRow = GetObjectName ()
 	return
 endIf
 ; A check box in a TC dialog getting the focus again: JAWS said it twice, the second time
@@ -552,7 +551,7 @@ if GetWindowClass (curHwnd) == wcTcFileList
 	&& GetTickCount () - giTcStateSpokenTick < tcStateEchoTicks then
 		return
 	endIf
-	; After Insert the marking result is spoken by TcSayMarkResult.
+	; After Insert the marked item is spoken by TcMarkAndMove.
 	if TcInsertMarkPending () then
 		return
 	endIf
@@ -573,7 +572,7 @@ endIf
 if hObj == GetFocus ()
 && GetWindowClass (hObj) == wcTcFileList
 && IsPCCursor () then
-	; After Insert the marking result is spoken by TcSayMarkResult.
+	; After Insert the marked item is spoken by TcMarkAndMove.
 	if TcInsertMarkPending () then
 		return
 	endIf
