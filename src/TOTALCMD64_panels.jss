@@ -25,6 +25,270 @@ if GetTickCount () - giTcHistoryKeyTick < tcHistoryKeyTicks
 endIf
 EndFunction
 
+int function TcSayHistoryTitle (handle hwnd)
+; List of tabs (Ctrl+Shift+A) and folder history (Alt+Down): the window is titled with TC's
+; internal "PathSelForm" and is itself the focused control; what the list is, is told by the
+; key that opened it (2026-12-08), once per window. Returns true for the history window.
+if GetWindowClass (hwnd) != wcTcHistoryForm then
+	return false
+endIf
+if hwnd != ghTcHistoryForm then
+	let ghTcHistoryForm = hwnd
+	let gsTcHistoryItem = cscNull
+	let giTcHistoryRow = 0
+	; before any item is chosen the MSAA name is the title "PathSelForm"
+	let gsTcHistoryTitle = GetObjectName ()
+	let gbTcHistoryTabs = GetTickCount () - giTcTabListKeyTick < tcHistoryKeyTicks
+	if gbTcHistoryTabs then
+		; the open tabs come first; their part is named only on coming back to it
+		let giTcHistoryPart = 1
+		Say (TcMsg ("msgTcTabList", msgTcTabList), OT_DIALOG_NAME)
+	else
+		let giTcHistoryPart = 0
+		Say (TcMsg ("msgTcFolderHistory", msgTcFolderHistory), OT_DIALOG_NAME)
+	endIf
+	let giTcTabListKeyTick = 0
+	return true
+endIf
+; the same window again: TC moved to another item
+TcQueueHistoryItem (false)
+return true
+EndFunction
+
+void function TcQueueHistoryItem (int bKey)
+; The item is said shortly after a moving key or a change from TC, once the list has been
+; repainted, since its position is read from the screen. A key also makes an unchanged
+; item be said again (the next item has the same name, e.g. two tabs "c:").
+if bKey then
+	let gbTcHistoryKey = true
+endIf
+if giTcHistoryTimer then
+	UnScheduleFunction (giTcHistoryTimer)
+endIf
+let giTcHistoryRetries = 0
+let giTcHistoryTimer = ScheduleFunction ("TcSayHistoryItem", tcHistoryItemDelay)
+EndFunction
+
+string function TcHistoryCompareText (string sText)
+; An item or painted row reduced for comparing the two: without the visit count after a run
+; of spaces, the closing "\" and ":" ("c:\" is painted "c:", a tab "c:" is named "c"), at most
+; tcHistoryCompareChars characters (TC shortens long paths in the middle), lower case.
+var int nPos
+let sText = StringTrimTrailingBlanks (sText)
+let nPos = StringContains (sText, "  ")
+if nPos then
+	let sText = StringLeft (sText, nPos - 1)
+endIf
+if StringRight (sText, 1) == "\\" then
+	let sText = StringChopRight (sText, 1)
+endIf
+if StringRight (sText, 1) == ":" then
+	let sText = StringChopRight (sText, 1)
+endIf
+return StringLower (StringLeft (sText, tcHistoryCompareChars))
+EndFunction
+
+handle function TcHistoryList (handle hForm)
+; The painted list inside the history window: the visible plain "Window" without text (the
+; other two are the "^" and "v" scroll marks; measured 2026-12-08).
+var handle h
+let h = GetFirstChild (hForm)
+while h
+	if GetWindowClass (h) == wcTcPlainWindow
+	&& !GetWindowName (h)
+	&& IsWindowVisible (h) then
+		return h
+	endIf
+	let h = GetNextWindow (h)
+endWhile
+return 0
+EndFunction
+
+void function TcSayHistoryItem ()
+; Says the current item of the list of tabs or folder history, with what the screen shows
+; around it (author, 2026-12-08):
+; - the part it belongs to, when it changes: in the list of tabs TC's own caption above the
+;   closed tabs ("Recently closed tabs") or "Tabs" for the open ones; in folder history the
+;   most visited folders (they have the visit count on the right) or the recent ones;
+; - in the list of tabs its position within its part; in folder history the visit count
+;   (the history is longer than the window, so its position cannot be counted).
+; The highlighted row is the one painted with another background colour; parts are
+; separated by a wider gap between rows.
+var
+	handle hForm,
+	handle hList,
+	string sItem,
+	string sYs,
+	string sBgs,
+	string sTexts,
+	string sLine,
+	string sCount,
+	int nLines,
+	int nRow,
+	int nStep,
+	int nGap,
+	int nHigh,
+	int nStart,
+	int nEnd,
+	int nPart,
+	int nBg,
+	int nSame,
+	int bKey,
+	int i
+let giTcHistoryTimer = 0
+let bKey = gbTcHistoryKey
+let gbTcHistoryKey = false
+let hForm = GetFocus ()
+if GetWindowClass (hForm) != wcTcHistoryForm then
+	return
+endIf
+let sItem = GetObjectName ()
+if !sItem
+|| sItem == gsTcHistoryTitle then
+	return
+endIf
+; read the painted rows: screen row, background colour, text
+let hList = TcHistoryList (hForm)
+if hList then
+	SaveCursor ()
+	InvisibleCursor ()
+	if MoveToWindow (hList) then
+		let i = 1
+		while i <= tcHistoryMaxRows
+			let nRow = GetCursorRow ()
+			let sYs = sYs + IntToString (nRow) + tcLineDelim
+			let sBgs = sBgs + IntToString (GetColorBackground ()) + tcLineDelim
+			let sTexts = sTexts + StringTrimTrailingBlanks (GetLine ()) + tcLineDelim
+			let nLines = i
+			NextLine ()
+			if GetCursorRow () == nRow
+			|| !TcIsWindowInside (GetCurrentWindow (), hForm) then
+				let i = tcHistoryMaxRows
+			endIf
+			let i = i + 1
+		endWhile
+	endIf
+	RestoreCursor ()
+endIf
+; the highlighted row: the only one with another background
+if nLines > 1 then
+	let nBg = StringToInt (StringSegment (sBgs, tcLineDelim, 1))
+	let i = 1
+	while i <= nLines
+		if StringToInt (StringSegment (sBgs, tcLineDelim, i)) == nBg then
+			let nSame = nSame + 1
+		elIf !nHigh then
+			let nHigh = i
+		endIf
+		let i = i + 1
+	endWhile
+	if nSame == 1 then
+		let nHigh = 1
+	endIf
+endIf
+; The list is not repainted yet when the highlighted row is not the item: tried again a
+; little later (a stale row was said first, then the right one; 2026-12-08).
+if nHigh
+&& TcHistoryCompareText (StringSegment (sTexts, tcLineDelim, nHigh)) != TcHistoryCompareText (sItem)
+&& giTcHistoryRetries < tcHistoryRetries then
+	let giTcHistoryRetries = giTcHistoryRetries + 1
+	let gbTcHistoryKey = bKey
+	let giTcHistoryTimer = ScheduleFunction ("TcSayHistoryItem", tcHistoryItemDelay)
+	return
+endIf
+let giTcHistoryRetries = 0
+; the same row as last said and no key: an echo of the same move, nothing new (the caption
+; row "Recently closed tabs" was said twice: TC does not rename the window for it)
+if !bKey
+&& ((nHigh && nHigh == giTcHistoryRow)
+|| (!nHigh && sItem == gsTcHistoryItem)) then
+	return
+endIf
+let gsTcHistoryItem = sItem
+let giTcHistoryRow = nHigh
+if !nHigh then
+	Say (sItem, OT_LINE)
+	return
+endIf
+let sLine = StringSegment (sTexts, tcLineDelim, nHigh)
+if !gbTcHistoryTabs then
+	; most visited folders end with the visit count after a run of spaces
+	let sCount = StringSegment (sLine, " ", -1)
+	if sCount
+	&& IntToString (StringToInt (sCount)) == sCount
+	&& StringContains (sLine, "  " + sCount) then
+		let nPart = 1
+	else
+		let nPart = 2
+		let sCount = cscNull
+	endIf
+	if nPart != giTcHistoryPart then
+		let giTcHistoryPart = nPart
+		if nPart == 1 then
+			Say (TcMsg ("msgTcMostVisited", msgTcMostVisited), OT_CONTROL_GROUP_NAME)
+		else
+			Say (TcMsg ("msgTcRecentFolders", msgTcRecentFolders), OT_CONTROL_GROUP_NAME)
+		endIf
+	endIf
+	Say (sItem, OT_LINE)
+	if sCount then
+		Say (sCount, OT_POSITION)
+	endIf
+	return
+endIf
+; list of tabs: the parts of the highlighted row, by the gaps between rows
+let nStep = 0
+let i = 2
+while i <= nLines
+	let nGap = StringToInt (StringSegment (sYs, tcLineDelim, i)) - StringToInt (StringSegment (sYs, tcLineDelim, i - 1))
+	if nGap > 0
+	&& (!nStep || nGap < nStep) then
+		let nStep = nGap
+	endIf
+	let i = i + 1
+endWhile
+let nPart = 1
+let nStart = 1
+let nEnd = nLines
+let i = 2
+while i <= nLines
+	let nGap = StringToInt (StringSegment (sYs, tcLineDelim, i)) - StringToInt (StringSegment (sYs, tcLineDelim, i - 1))
+	if nGap > nStep + nStep / 3 then
+		if i <= nHigh then
+			let nPart = nPart + 1
+			let nStart = i
+		elIf nEnd == nLines then
+			let nEnd = i - 1
+		endIf
+	endIf
+	let i = i + 1
+endWhile
+; the caption row itself highlighted: said once, as the part
+if nPart > 1
+&& nHigh == nStart then
+	let giTcHistoryPart = nPart
+	Say (StringSegment (sTexts, tcLineDelim, nStart), OT_LINE)
+	return
+endIf
+if nPart != giTcHistoryPart then
+	let giTcHistoryPart = nPart
+	if nPart == 1 then
+		Say (TcMsg ("msgTcTabList", msgTcTabList), OT_CONTROL_GROUP_NAME)
+	else
+		; TC's own caption, the first row of the part
+		Say (StringSegment (sTexts, tcLineDelim, nStart), OT_CONTROL_GROUP_NAME)
+	endIf
+endIf
+Say (sItem, OT_LINE)
+if nPart > 1 then
+	; the caption row is not an item
+	let nStart = nStart + 1
+endIf
+if nHigh >= nStart then
+	Say (FormatString (cmsgPosInGroup1, IntToString (nHigh - nStart + 1), IntToString (nEnd - nStart + 1)), OT_POSITION)
+endIf
+EndFunction
+
 void function TcSayButtonBarKind (handle hwnd)
 ; Button bars (Alt+Shift+F11, Alt+Shift+F12): the focus is on a plain "Window" directly
 ; under the main window; JAWS gives it the current button's hint as name, not the bar

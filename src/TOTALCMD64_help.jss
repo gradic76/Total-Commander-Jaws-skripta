@@ -93,6 +93,10 @@ if TcIsFileListFocused () then
 	TcShowHelp (FormatString (TcMsg ("msgTcListHelp", msgTcListHelp), TcKeyName ("SayLine"), TcKeyName ("HotKeyHelp")))
 	return
 endIf
+if GetWindowClass (GetFocus ()) == wcTcHistoryForm then
+	TcShowHelp (TcMsg ("msgTcHistoryHelp", msgTcHistoryHelp))
+	return
+endIf
 if GetWindowClass (GetTopLevelWindow (GetFocus ())) == wcTcLister then
 	TcShowHelp (FormatString (TcMsg ("msgTcListerHelp", msgTcListerHelp), TcKeyName ("HotKeyHelp"), TcKeyName ("SayBottomLineOfWindow")))
 	return

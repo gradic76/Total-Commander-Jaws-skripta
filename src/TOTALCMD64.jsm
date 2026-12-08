@@ -54,6 +54,29 @@ Compression ratio %1
 @msgTcCommandHistory
 Command line history
 @@
+; the list of tabs (Ctrl+Shift+A) opening; TC's own title is the internal "PathSelForm"
+@msgTcTabList
+Tabs
+@@
+; folder history (Alt+Down) opening
+@msgTcFolderHistory
+Folder history
+@@
+; folder history: the upper part, most visited folders with the visit count
+@msgTcMostVisited
+Most visited
+@@
+; folder history: the lower part, folders in the order they were visited
+@msgTcRecentFolders
+Recent
+@@
+; Insert+F1 in the list of tabs or folder history (2026-12-08)
+@msgTcHistoryHelp
+List of tabs (Control+Shift+A) and folder history (Alt+Down Arrow)
+Arrow keys: the item; in the list of tabs also its position, in folder history the visit count of the most visited folders.
+On entering another part of the list, its name is said first.
+Enter: opens the item. Escape: closes the list.
+@@
 
 ; Multi-Rename (Ctrl+M): the picture button next to upper/lowercase opens a menu: load names
 ; from a file, edit names, configure the editor; TC gives it no text

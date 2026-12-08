@@ -159,6 +159,9 @@ const
 	wcTcFindDlg = "TFindFile",
 	; Quick search box (Ctrl+Alt+letters)
 	wcTcQuickSearch = "TQUICKSEARCH",
+	; List of tabs (Ctrl+Shift+A) and folder history (Alt+Down): one window class, titled
+	; "PathSelForm"; the current item is the window's MSAA name (measured 2026-12-08)
+	wcTcHistoryForm = "THistoryForm",
 	tcMsgMaxLines = 20,
 	wcButton = "Button",
 	; Copy/move progress window; matched as a prefix (seen: TDLG2FILEACTIONMIN)
@@ -243,6 +246,19 @@ const
 	; Alt+F8: command line history; the list opening within this time (ms) gets the name
 	tcHistoryKey = "alt+f8",
 	tcHistoryKeyTicks = 1500,
+	; Ctrl+Shift+A: list of tabs; the history window opening within tcHistoryKeyTicks is the
+	; list of tabs, otherwise folder history
+	tcTabListKeyEnd = "+a",
+	tcControlKeyName = "control",
+	tcShiftKeyName = "shift",
+	tcAltKeyName = "alt",
+	; history window: the item is said this long after a key or change, once the list is
+	; repainted (tenths of a second); at most this many painted rows are read
+	tcHistoryItemDelay = 1,
+	tcHistoryMaxRows = 60,
+	; tries while the highlighted row is not yet the item; characters compared
+	tcHistoryRetries = 5,
+	tcHistoryCompareChars = 30,
 	; F2 and Ctrl+R reread the panel without any visible change, so a JAWS sound confirms
 	; the key (author, 2026-11-20); sound chosen by the author by ear
 	tcRereadKey = "f2",
@@ -333,6 +349,19 @@ globals
 	int giTcListerKeyTick,
 	; time of the last Alt+F8
 	int giTcHistoryKeyTick,
+	; time of the last Ctrl+Shift+A
+	int giTcTabListKeyTick,
+	; history window (list of tabs or folder history): the window, its title, the item and
+	; row last said, which part of the list it was in, a moving key waiting, the timer
+	handle ghTcHistoryForm,
+	string gsTcHistoryTitle,
+	string gsTcHistoryItem,
+	int giTcHistoryRow,
+	int gbTcHistoryTabs,
+	int giTcHistoryPart,
+	int gbTcHistoryKey,
+	int giTcHistoryTimer,
+	int giTcHistoryRetries,
 	; the Insert key mode last applied (-1 at start: not yet)
 	int giTcInsertMode,
 	; compare by content: the window, its status line and pane text as last seen

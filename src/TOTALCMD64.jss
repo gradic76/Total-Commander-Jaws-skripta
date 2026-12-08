@@ -101,6 +101,12 @@ if TcIsMessageDialog (hwnd) then
 		return true
 	endIf
 endIf
+; List of tabs (Ctrl+Shift+A) and folder history (Alt+Down): one window titled with TC's
+; internal "PathSelForm"; what the list is, told by the key that opened it (2026-12-08).
+; The items follow on the arrow keys (TcSayHistoryItem).
+if TcSayHistoryTitle (hwnd) then
+	return true
+endIf
 ; Quick search box (Ctrl+Alt+letters): a TQUICKSEARCH window titled "QUICKSEARCH";
 ; "Quick search" is said instead (decision 2026-11-18).
 if GetWindowClass (hwnd) == wcTcQuickSearch then
@@ -199,6 +205,10 @@ var
 	string sName,
 	handle hLabelled
 if TcSayListerTitle (hwnd) then
+	return true
+endIf
+; the history window is itself the focused control, named "PathSelForm"
+if TcSayHistoryTitle (hwnd) then
 	return true
 endIf
 ; Compare by content: on entering the window, which file is left and which right; the
@@ -471,6 +481,12 @@ Void Function NameChangedEvent (handle hwnd, int objId, int childId, int nObjTyp
 ; mark is said by ObjStateChangedEvent, the size is on Alt+1 (author: silence).
 if TcIsFileListFocused ()
 && StringContains (sNewName, tcColumnDelim) then
+	return
+endIf
+; List of tabs and folder history: the current item is the window's MSAA name (measured
+; 2026-12-08), said by TcSayHistoryItem
+if GetWindowClass (GetFocus ()) == wcTcHistoryForm then
+	TcQueueHistoryItem (false)
 	return
 endIf
 NameChangedEvent (hwnd, objId, childId, nObjType, sOldName, sNewName)
@@ -761,6 +777,20 @@ KeyPressedEvent (nKey, strKeyName, nIsBrailleKey, nIsScriptKey)
 let sKey = StringLower (strKeyName)
 if sKey == tcHistoryKey then
 	let giTcHistoryKeyTick = GetTickCount ()
+endIf
+; Ctrl+Shift+A; JAWS may name the modifiers in either order
+if StringContains (sKey, tcControlKeyName)
+&& StringContains (sKey, tcShiftKeyName)
+&& !StringContains (sKey, tcAltKeyName)
+&& StringRight (sKey, 2) == tcTabListKeyEnd then
+	let giTcTabListKeyTick = GetTickCount ()
+endIf
+; List of tabs and folder history: TC reports the item only when its name changes, so after
+; a moving key the item is said anyway (TcSayHistoryItem)
+if GetWindowClass (GetFocus ()) == wcTcHistoryForm
+&& (sKey == "uparrow" || sKey == "downarrow" || sKey == "pageup" || sKey == "pagedown"
+|| sKey == "home" || sKey == "end") then
+	TcQueueHistoryItem (true)
 endIf
 if GetWindowClass (GetTopLevelWindow (GetFocus ())) == wcTcSync
 && TcSyncShowMessage (sKey) then
