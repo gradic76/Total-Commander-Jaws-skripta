@@ -222,6 +222,12 @@ const
 	ssfPersonal = 5,
 	ssfNetwork = 18,
 	tcColumnDelim = "\t",
+	; virtual review (Alt+Shift+V): HTML for JAWS's Results Viewer
+	tcHtmlPage = "<html><head><title>%1</title></head><body>%2</body></html>",
+	tcHtmlHeading = "<h1>%1</h1>",
+	tcHtmlParagraph = "<p>%1</p>",
+	tcHtmlTable2 = "<table border=1><tr><th>%1</th><th>%2</th></tr>%3</table>",
+	tcHtmlRow2 = "<tr><td>%1</td><td>%2</td></tr>",
 	; Help texts name the JAWS key "Insert" (convention 2026-11-18); key names in .jkm use "JAWSKey"
 	tcJawsKeyName = "JAWSKey",
 	tcInsertKeyName = "Insert",

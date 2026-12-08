@@ -70,6 +70,21 @@ Most visited
 @msgTcRecentFolders
 Recent
 @@
+; virtual review (Alt+Shift+V) of Multi-Rename: the table's column headers and the summary
+; above it; %1 = names that change, %2 = all names
+@msgTcOldName
+Old name
+@@
+@msgTcNewName
+New name
+@@
+@msgTcMrtChanged
+%1 of %2 names change
+@@
+; Insert+H: %1 = the key of the virtual review
+@msgTcReviewHelp
+%1: virtual review; in Multi-Rename, a table of the old and new names in full.
+@@
 ; Insert+F1 in the list of tabs or folder history (2026-12-08)
 @msgTcHistoryHelp
 List of tabs (Control+Shift+A) and folder history (Alt+Down Arrow)

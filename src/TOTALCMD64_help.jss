@@ -81,6 +81,7 @@ TcShowHelp (FormatString (TcMsg ("msgTcHotKeyHelp", msgTcHotKeyHelp),
 	cscNull, ; %8 was Alt+Shift+A, merged into Alt+Shift+P (2026-12-06)
 	TcKeyName ("ReadToBottomOfColumn"))
 	+ tcLineBreak + FormatString (TcMsg ("msgTcTabsHelp", msgTcTabsHelp), TcKeyName ("TcTabsMenu"))
+	+ tcLineBreak + FormatString (TcMsg ("msgTcReviewHelp", msgTcReviewHelp), TcKeyName ("TcVirtualReview"))
 	+ tcLineBreak + TcInsertHelp ())
 EndScript
 

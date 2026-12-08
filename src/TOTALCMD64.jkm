@@ -26,6 +26,8 @@ Control+7=TcActivateTab
 Control+8=TcActivateTab
 Control+9=TcActivateTab
 Alt+Shift+T=TcTabsMenu
+; virtual review of Multi-Rename and other TC windows (2026-12-08, same key as the NVDA add-on)
+Alt+Shift+V=TcVirtualReview
 ; Lister font size, Ctrl+0: back to the stored size, with a sound (decision 2026-11-20).
 ; The main keyboard "+" and "-" are not assigned here, so they keep their key echo; the
 ; scripts follow them in KeyPressedEvent.
