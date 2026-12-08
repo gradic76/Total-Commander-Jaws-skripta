@@ -316,9 +316,6 @@ Unsorted
 Quick View Panel
 @@
 
-@msgTcViewNewTab
-New Folder Tab
-@@
 
 @msgTcViewAllFiles
 All Files
@@ -357,9 +354,12 @@ Button bar
 Vertical button bar
 @@
 
-; Alt+Shift+A: %1 = panel name as Total Commander gives it ("LEFT" or "RIGHT")
-@msgTcActivePanel
-%1 panel active
+; Alt+Shift+P: the side of the active panel and %1 = its path (side found by position)
+@msgTcLeftPanelPath
+Left panel, %1
+@@
+@msgTcRightPanelPath
+Right panel, %1
 @@
 
 ; Alt+1 to Alt+9 when the row has no such column (e.g. Brief view), and other missing information
@@ -372,8 +372,7 @@ Not available
 @msgTcHotKeyHelp
 Total Commander script keys
 %1 to %2: the columns after the name of the item in focus, with the column caption from the header, in the order Total Commander shows them. They follow every view and your own custom columns. In Full view: 1 size, 2 date and time, 3 attributes. Pressed twice quickly, shows all columns of the item in the virtual viewer, one per line, with the cursor on the requested column.
-%3: path of the active panel; pressed twice quickly, copies it to the clipboard.
-%8: which panel is active.
+%3: the active panel (left or right) and its path; pressed twice quickly, copies the path to the clipboard.
 %4: whole row of the item, with its position.
 %5: status line of the active panel; in the progress window, a progress summary; in Lister, the position in the file in percent.
 %9: status line and free space of the other panel, e.g. to check the target before copying.
@@ -381,29 +380,42 @@ Total Commander script keys
 %7: script version.
 @@
 
-; Insert+H, last line: the key that marks items as set in Quick Settings (TcInsertHelp);
-; %1 = a key name below, %2 = single or double press below (author, 2026-11-25)
+; Insert+H: folder tabs (2026-12-07); %1 = the key for the open tab and the tabs menu
+@msgTcTabsHelp
+Control+1 to Control+9, Control+Tab, Control+Shift+Tab: switch the active panel's folder tab, then its number; Control+number pressed twice quickly, also its path. %1: the open tab, its number and path; pressed twice quickly, the folder tabs menu.
+@@
+
+; Folder tabs (TcCheckTabs, TcSayTabPosition; author, 2026-12-07):
+; %1 = number of the open tab, %2 = number of tabs
+@msgTcTabPosition
+Tab %1 of %2
+@@
+; after Control+1 to Control+9 and Control+Tab: %1 = number of the open tab
+@msgTcTabNumber
+Tab %1
+@@
+@msgTcTabOpened
+Tab opened, %1 of %2
+@@
+; %1 = number the closed tab had
+@msgTcTabClosed
+Tab %1 closed
+@@
+; said after the tab number when the tab is locked (TC shows "*" before its name)
+@msgTcTabLocked
+locked
+@@
+; a tab opened or closed in the other panel (e.g. a tab copied to the other side)
+@msgTcTabOpenedOther
+Tab opened in the other panel
+@@
+@msgTcTabClosedOther
+Tab closed in the other panel
+@@
+
+; Insert+H, last line: marking with Insert (TcInsertHelp; author, 2026-12-06)
 @msgTcInsertHelpSelect
-Item selection: %1, %2 (you can change this in Quick Settings).
-@@
-; Selection key "None"
-@msgTcInsertHelpNone
-Item selection: Space (you can change this in Quick Settings).
-@@
-@msgTcExtInsert
-Extended Insert
-@@
-@msgTcNumInsert
-Numeric Insert
-@@
-@msgTcEitherInsert
-Extended or numeric Insert
-@@
-@msgTcSinglePress
-single press
-@@
-@msgTcDoublePress
-double press
+Insert pressed twice quickly: marks or unmarks the item and moves to the next one. Space marks or unmarks it and stays on it.
 @@
 
 ; Insert+F1 in the file list; %1 = key for the whole row, %2 = key for the key list

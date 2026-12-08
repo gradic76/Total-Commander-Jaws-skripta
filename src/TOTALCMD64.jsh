@@ -48,24 +48,8 @@ const
 	tcLanguageFilePrefix = "TOTALCMD64.",
 	tcLanguageFileSuffix = ".ini",
 	tcLineBreakMark = "\\n",
-	; Insert key settings in Quick Settings (TOTALCMD64_settings.jss)
-	tcSelectKeySetting = "TcSelectKey",
-	tcSelectUsageSetting = "TcSelectUsage",
-	tcSelectKeyNumeric = 1,
-	tcSelectKeyBoth = 2,
-	tcSelectKeyNone = 3,
-	; default of Advanced selection key: None (author, 2026-12-01)
-	tcSelectKeyDefault = "3",
-	; Usage list in Quick Settings: single, double, then "Inactive"; the real choice is kept
-	; while Usage is inactive (TcUsageDependeeChanged)
-	tcUsageInactiveIndex = 2,
-	tcSelectUsageLastSetting = "TcSelectUsageLast",
 	; GetScriptKeyName joins the keys of a script with this
 	tcKeyOrSep = " OR ",
-	; JAWS key mode in the user's TOTALCMD64.jcf: [Options] JAWSInsertKey (TcApplyInsertKeys)
-	tcOptionsSection = "Options",
-	tcJawsInsertKeySetting = "JAWSInsertKey",
-	tcConfigName = "TOTALCMD64",
 	; height (pixels) of the band above a combo box searched for its painted label
 	tcLabelBand = 22,
 	; largest gap or overlap (pixels) between a field and the check box that labels it
@@ -197,6 +181,27 @@ const
 	wcTcDriveBoxClass = "LCLComboBox",
 	; combo boxes in dialogs (same class), e.g. target and filter in the F5 dialog
 	wcTcComboBox = "LCLComboBox",
+	; folder tab bar of a panel (shown from two tabs on; TcPanelTabs)
+	wcTcTabs = "SysTabControl32",
+	; TCM_GETITEMCOUNT and TCM_GETCURSEL of the tab bar
+	tcTcmGetItemCount = 4868,
+	tcTcmGetCurSel = 4875,
+	; TC's command message WM_USER+51 and commands from TOTALCMD.INC: cm_SrcActivateTab1
+	; is 5001 (tab N is 5000 + N), cm_DirTabsShowMenu 3009
+	tcTcCommandMsg = 1075,
+	tcCmActivateTabBase = 5000,
+	tcCmDirTabsShowMenu = 3009,
+	; tenths of a second after switching tabs before the new path is said
+	tcTabPathDelay = 4,
+	; keys that open a new folder tab, as KeyPressedEvent names them (lower case)
+	tcNewTabKey = "control+t",
+	tcOpenInNewTabKey = "control+uparrow",
+	tcCloseTabKey = "control+w",
+	; TC's next and previous tab (JAWS names Ctrl+Shift combinations "Shift+Control+...")
+	tcNextTabKey = "control+tab",
+	tcPrevTabKey = "shift+control+tab",
+	; TC puts this before the name of a locked folder tab (TcTabLocked)
+	tcLockedTabMark = "*",
 	; Kinds of panel text lines
 	tcPanelLinePath = 1,
 	tcPanelLineStatus = 2,
@@ -226,12 +231,8 @@ const
 	; list events stay quiet after Insert (milliseconds)
 	tcMarkResultDelay = 3,
 	tcInsertQuietTicks = 800,
-	; An Insert key that is a JAWS key runs both its own line and JAWSKey on every press,
-	; so IsSameScript is never true there (measured 2026-11-25); the double press is timed
-	; instead, within this many milliseconds (the Windows default double-click time)
-	tcJawsKeyTwiceTicks = 500,
-	tcNumInsertKey = "NumInsert",
-	tcExtInsertKey = "ExtInsert",
+	; the JAWS key pressed twice within this many milliseconds marks (TcJawsKeyTwice; author)
+	tcJawsKeyTwiceTicks = 300,
 	; Keys that mark or unmark many items at once, lower case, as KeyPressedEvent names them
 	tcSelectAllKey = "control+a",
 	tcBackspaceKey = "backspace",
@@ -304,11 +305,14 @@ globals
 	string gsTcLastRow,
 	; Time of the last Insert marking (TcMarkAndMove)
 	int giTcInsertTick,
-	; The Insert key that last ran TcInsertMark while being a JAWS key, and when the
-	; JAWS key was last pressed alone (TcJawsKeyTwice)
-	string gsTcJawsInsertKey,
+	; Time the JAWS key was last pressed alone (TcJawsKeyTwice)
 	int giTcJawsKeyTick,
-	string gsTcJawsTickKey,
+	; Folder tab counts of the left and right panel when last checked (TcCheckTabs; 0 unknown)
+	int giTcTabsLeft,
+	; and the number of the tab open in each then
+	int giTcTabCurLeft,
+	int giTcTabCurRight,
+	int giTcTabsRight,
 	; Speak the marked count when focus returns to the file list (after a selection dialog)
 	int gbTcCountOnReturn,
 	; Quick search box: text typed so far, and whether "Quick search" was said

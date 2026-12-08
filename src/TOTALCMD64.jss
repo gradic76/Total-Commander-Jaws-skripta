@@ -484,8 +484,6 @@ void function FocusChangedEventEx (handle hwndFocus, int nObject, int nChild,
 ; the computed size used to be spoken, but after Space the author wants silence; the size
 ; is on Alt+1 (2026-12-01).
 TcSayHistoryName (hwndFocus)
-; the Insert keys chosen in Quick Settings, while Total Commander has the focus
-TcApplyInsertKeys ()
 if hwndFocus == hwndPrevFocus
 && nChild == nPrevChild
 && GetWindowClass (hwndFocus) == wcTcFileList
@@ -504,6 +502,11 @@ endIf
 ; is not called for the bar window; measured 2026-11-18).
 if hwndFocus != hwndPrevFocus then
 	TcSayButtonBarKind (hwndFocus)
+	; back in a panel (e.g. after the tab menu): tabs opened or closed meanwhile
+	if GetWindowClass (hwndFocus) == wcTcFileList
+	&& GetWindowClass (GetParent (hwndFocus)) == wcTcMain then
+		TcCheckTabs (false)
+	endIf
 endIf
 FocusChangedEventEx (hwndFocus, nObject, nChild, hwndPrevFocus, nPrevObject, nPrevChild, nChangeDepth)
 EndFunction
@@ -892,6 +895,21 @@ if TcIsFileListFocused () then
 	; JAWS would say after the view change stay silent for a moment (author, 2026-11-21;
 	; before, the message came after them, decision 2026-11-19). Ctrl+F8 is not a switch:
 	; pressed again the tree stays; another view leaves it (2026-11-21).
+	; Control+Tab and Control+Shift+Tab: TC's next and previous tab were silent; said as
+	; after Control+1 to Control+9 (2026-12-07)
+	if (sKey == tcNextTabKey || sKey == tcPrevTabKey)
+	&& TcIsFileListFocused () then
+		let giTcViewKeyTick = GetTickCount ()
+		ScheduleFunction ("TcSayTabPosition", tcTabPathDelay)
+	endIf
+	; Control+T (new tab), Control+Up Arrow (folder under the cursor in a new tab) and
+	; Control+W (close tab): said once the tab count has changed (TcCheckTabs, 2026-12-07)
+	if (sKey == tcNewTabKey || sKey == tcOpenInNewTabKey || sKey == tcCloseTabKey)
+	&& TcIsFileListFocused () then
+		TcRememberTabsIfUnknown ()
+		let giTcViewKeyTick = GetTickCount ()
+		ScheduleFunction ("TcCheckTabsAfterKey", tcTabPathDelay)
+	endIf
 	let gsTcViewMessage = TcViewKeyMessage (sKey)
 	if gsTcViewMessage then
 		let giTcViewKeyTick = GetTickCount ()

@@ -4,7 +4,6 @@
 ; 0 says neither; the scripts say "selected" for marked files themselves.
 IndicateSelected=0
 ; JAWSInsertKey (which Insert keys are the JAWS key: 0 none, 1 numeric, 2 extended, 3 both):
-; 3 matches the default Quick Settings choice (Advanced selection key None: Space marks,
-; both Insert keys stay JAWS keys; author, 2026-12-01).
-; The scripts rewrite it in the user's copy when the Insert settings change (TcApplyInsertKeys).
+; both Insert keys are the JAWS key in TC; the JAWS key pressed twice quickly marks in a file
+; panel, Space marks as usual (author, 2026-12-06; no settings).
 JAWSInsertKey=3

@@ -65,28 +65,8 @@ endIf
 EndFunction
 
 string function TcInsertHelp ()
-; One line (author, 2026-11-25): which Insert marks items and how many presses, as set
-; in Quick Settings (Selection key, Usage; TOTALCMD64_settings.jss), read each time.
-var
-	int nSelect = TcSelectKey (),
-	string sKey,
-	string sPress
-if nSelect == tcSelectKeyNone then
-	return TcMsg ("msgTcInsertHelpNone", msgTcInsertHelpNone)
-endIf
-if nSelect == tcSelectKeyBoth then
-	let sKey = TcMsg ("msgTcEitherInsert", msgTcEitherInsert)
-elIf nSelect == tcSelectKeyNumeric then
-	let sKey = TcMsg ("msgTcNumInsert", msgTcNumInsert)
-else
-	let sKey = TcMsg ("msgTcExtInsert", msgTcExtInsert)
-endIf
-if TcDoublePressSelects () then
-	let sPress = TcMsg ("msgTcDoublePress", msgTcDoublePress)
-else
-	let sPress = TcMsg ("msgTcSinglePress", msgTcSinglePress)
-endIf
-return FormatString (TcMsg ("msgTcInsertHelpSelect", msgTcInsertHelpSelect), sKey, sPress)
+; One line: Insert pressed twice quickly marks and moves on (author, 2026-12-06; no settings).
+return TcMsg ("msgTcInsertHelpSelect", msgTcInsertHelpSelect)
 EndFunction
 
 Script HotKeyHelp ()
@@ -98,8 +78,9 @@ TcShowHelp (FormatString (TcMsg ("msgTcHotKeyHelp", msgTcHotKeyHelp),
 	TcKeyName ("SayBottomLineOfWindow"),
 	TcKeyName ("ReadBoxInTabOrder"),
 	TcKeyName ("ScriptFileName"),
-	TcKeyName ("TcSayActivePanel"),
+	cscNull, ; %8 was Alt+Shift+A, merged into Alt+Shift+P (2026-12-06)
 	TcKeyName ("ReadToBottomOfColumn"))
+	+ tcLineBreak + FormatString (TcMsg ("msgTcTabsHelp", msgTcTabsHelp), TcKeyName ("TcTabsMenu"))
 	+ tcLineBreak + TcInsertHelp ())
 EndScript
 

@@ -234,6 +234,60 @@ endWhile
 return cscNull
 EndFunction
 
+handle function TcTabsAmong (handle hParent)
+; A visible folder tab bar (SysTabControl32) among the direct children of hParent.
+var handle hChild
+let hChild = GetFirstChild (hParent)
+while hChild
+	if GetWindowClass (hChild) == wcTcTabs
+	&& IsWindowVisible (hChild) then
+		return hChild
+	endIf
+	let hChild = GetNextWindow (hChild)
+endWhile
+return 0
+EndFunction
+
+handle function TcPanelTabs (handle hList)
+; The folder tab bar of the panel that holds the file list hList, or 0 when the panel has
+; one tab (TC shows the bar only from two tabs on). The bar is a standard SysTabControl32
+; in the panel window, parent of the panel's path and status lines (measured 2026-12-07).
+var
+	handle hPanel,
+	handle hChild,
+	handle hTabs,
+	int nListLeft,
+	int nListRight,
+	int nLeft,
+	int nRight,
+	int nTop,
+	int nBottom
+GetWindowRect (hList, nListLeft, nListRight, nTop, nBottom)
+let hPanel = GetFirstChild (GetParent (hList))
+while hPanel
+	if hPanel != hList
+	&& IsWindowVisible (hPanel) then
+		GetWindowRect (hPanel, nLeft, nRight, nTop, nBottom)
+		if nLeft <= nListLeft && nRight >= nListRight then
+			let hTabs = TcTabsAmong (hPanel)
+			if hTabs then
+				return hTabs
+			endIf
+			let hChild = GetFirstChild (hPanel)
+			while hChild
+				let hTabs = TcTabsAmong (hChild)
+				if hTabs then
+					return hTabs
+				endIf
+				let hChild = GetNextWindow (hChild)
+			endWhile
+		endIf
+	endIf
+	let hPanel = GetNextWindow (hPanel)
+endWhile
+return 0
+EndFunction
+
 string function TcPanelPath (handle hList)
 return TcPanelLine (hList, tcPanelLinePath)
 EndFunction
@@ -630,8 +684,33 @@ endIf
 return sPath
 EndFunction
 
+int function TcIsLeftPanel (handle hList)
+; Whether the file list hList is the left panel: it lies left of the other visible file list
+; of the main window (by position, not by TC's panel names; 2026-12-06). With one panel
+; visible, it counts as left.
+var
+	handle hChild,
+	int nLeft,
+	int nRight,
+	int nTop,
+	int nBottom,
+	int nMyLeft
+GetWindowRect (hList, nMyLeft, nRight, nTop, nBottom)
+let hChild = GetFirstChild (GetAppMainWindow (hList))
+while hChild
+	if hChild != hList
+	&& GetWindowClass (hChild) == wcTcFileList
+	&& IsWindowVisible (hChild) then
+		GetWindowRect (hChild, nLeft, nRight, nTop, nBottom)
+		return nMyLeft < nLeft
+	endIf
+	let hChild = GetNextWindow (hChild)
+endWhile
+return true
+EndFunction
+
 Script TcSayPath ()
-; Alt+Shift+P: path of the active panel; pressed twice, copies it to the clipboard.
+; Alt+Shift+P: the active panel (left or right) and its path; pressed twice, copies the path.
 var
 	string sLine,
 	string sPath
@@ -660,7 +739,250 @@ if TcPathSepOf (sLine)
 && TcPathFilter (sLine) != tcAllFilesFilter then
 	let sPath = sPath + " " + TcPathFilter (sLine)
 endIf
-SayMessage (OT_USER_REQUESTED_INFORMATION, sPath)
+; with the side of the active panel (Alt+Shift+A merged in; author, 2026-12-06)
+if TcIsLeftPanel (GetFocus ()) then
+	SayMessage (OT_USER_REQUESTED_INFORMATION, FormatString (TcMsg ("msgTcLeftPanelPath", msgTcLeftPanelPath), sPath))
+else
+	SayMessage (OT_USER_REQUESTED_INFORMATION, FormatString (TcMsg ("msgTcRightPanelPath", msgTcRightPanelPath), sPath))
+endIf
+EndScript
+
+; ---------------------------------------------------------------------------
+; Folder tabs (author, 2026-12-06, the same for JAWS and NVDA): Control+1 to Control+9
+; switch the active panel to that tab, Alt+Shift+T opens TC's tab menu, which TC otherwise
+; opens only with a right click. TC's own commands through WM_USER+51 (cm_SrcActivateTab1
+; is 5001, cm_DirTabsShowMenu 3009); TC uses neither key itself and its settings are not
+; touched.
+; ---------------------------------------------------------------------------
+
+void function TcSayActivePath ()
+; The path of the active panel, as after Alt+Shift+P but without the side.
+var string sLine
+if !TcIsFileListFocused () then
+	return
+endIf
+let sLine = TcPanelPath (GetFocus ())
+if TcPathSepOf (sLine) then
+	let sLine = TcPathWithoutFilter (sLine)
+endIf
+if sLine then
+	SayMessage (OT_USER_REQUESTED_INFORMATION, sLine)
+endIf
+EndFunction
+
+int function TcTabCount (handle hList)
+; Number of folder tabs of the panel holding hList; 1 when the panel shows no tab bar.
+var
+	handle hTabs = TcPanelTabs (hList),
+	int nCount
+if hTabs then
+	let nCount = SendMessage (hTabs, tcTcmGetItemCount, 0, 0)
+	; right after the last but one tab is closed, the bar is still shown but empty
+	; ("Tab 1 of 0", 2026-12-07)
+	if nCount > 1 then
+		return nCount
+	endIf
+endIf
+return 1
+EndFunction
+
+int function TcTabCurrent (handle hList)
+; Number (from 1) of the open folder tab of the panel holding hList.
+var handle hTabs = TcPanelTabs (hList)
+if hTabs then
+	return SendMessage (hTabs, tcTcmGetCurSel, 0, 0) + 1
+endIf
+return 1
+EndFunction
+
+string function TcTabRawName (handle hList)
+; The caption of the open folder tab of the panel holding hList, as TC shows it, through MSAA
+; from the tab bar (child = tab number); empty without a tab bar.
+var
+	handle hTabs,
+	object oTabs,
+	int nChild
+let hTabs = TcPanelTabs (hList)
+if !hTabs then
+	return cscNull
+endIf
+let oTabs = GetObjectFromEvent (hTabs, tcObjIdClient, 0, nChild)
+if !oTabs then
+	return cscNull
+endIf
+return StringTrimTrailingBlanks (StringTrimLeadingBlanks (oTabs.accName (TcTabCurrent (hList))))
+EndFunction
+
+int function TcTabLocked (handle hList)
+; Whether the open folder tab is locked: TC puts "*" before the name of a locked tab
+; (Configuration, Folder tabs, on by default). Recognised by the character, not by words.
+return StringLeft (TcTabRawName (hList), 1) == tcLockedTabMark
+EndFunction
+
+
+void function TcSayTabLocked (handle hList)
+if TcTabLocked (hList) then
+	Say (TcMsg ("msgTcTabLocked", msgTcTabLocked), OT_STATUS)
+endIf
+EndFunction
+
+void function TcRememberTabsIfUnknown ()
+; Before a tab key: the counts from the last check are kept, since TC may already have
+; closed the tab when the key is seen (Control+W was silent, 2026-12-07); only unknown
+; counts are taken now.
+var int nSide
+if !TcIsFileListFocused () then
+	return
+endIf
+if TcIsLeftPanel (GetFocus ()) then
+	let nSide = giTcTabsLeft
+else
+	let nSide = giTcTabsRight
+endIf
+if !nSide then
+	TcRememberTabs ()
+endIf
+EndFunction
+
+void function TcRememberTabs ()
+; Tab counts of both panels, kept by side, for TcCheckTabs.
+var handle hOther
+if !TcIsFileListFocused () then
+	return
+endIf
+let hOther = TcOtherFileList (GetFocus ())
+if TcIsLeftPanel (GetFocus ()) then
+	let giTcTabsLeft = TcTabCount (GetFocus ())
+	let giTcTabCurLeft = TcTabCurrent (GetFocus ())
+	if hOther then
+		let giTcTabsRight = TcTabCount (hOther)
+		let giTcTabCurRight = TcTabCurrent (hOther)
+	endIf
+else
+	let giTcTabsRight = TcTabCount (GetFocus ())
+	let giTcTabCurRight = TcTabCurrent (GetFocus ())
+	if hOther then
+		let giTcTabsLeft = TcTabCount (hOther)
+		let giTcTabCurLeft = TcTabCurrent (hOther)
+	endIf
+endIf
+EndFunction
+
+void function TcCheckTabs (int bWithItem)
+; Folder tabs opened or closed in either panel since the counts were last kept (author,
+; 2026-12-07): active panel "Tab opened, 3 of 3" and the item, or "Tab 3 closed" and the
+; caption of the tab reached; the other panel only "Tab opened (closed) in the other panel". Called after
+; the tab keys (with the item kept quiet) and when the focus comes back to a panel, e.g.
+; after the tab menu (there after the item, which JAWS says itself: bWithItem false).
+var
+	handle hList,
+	handle hOther,
+	int nMine,
+	int nOther,
+	int nMineBefore,
+	int nMineCurBefore,
+	int nOtherBefore
+if !TcIsFileListFocused () then
+	return
+endIf
+let hList = GetFocus ()
+let hOther = TcOtherFileList (hList)
+let nMine = TcTabCount (hList)
+let nOther = 0
+if hOther then
+	let nOther = TcTabCount (hOther)
+endIf
+if TcIsLeftPanel (hList) then
+	let nMineBefore = giTcTabsLeft
+	let nMineCurBefore = giTcTabCurLeft
+	let nOtherBefore = giTcTabsRight
+else
+	let nMineBefore = giTcTabsRight
+	let nMineCurBefore = giTcTabCurRight
+	let nOtherBefore = giTcTabsLeft
+endIf
+if nMineBefore && nMine > nMineBefore then
+	Say (FormatString (TcMsg ("msgTcTabOpened", msgTcTabOpened), IntToString (TcTabCurrent (hList)), IntToString (nMine)), OT_STATUS)
+	; no item: a tab stands for a path, not for the item in focus (author, 2026-12-07)
+	TcSayTabLocked (hList)
+elIf nMineBefore && nMine < nMineBefore then
+	; "Tab 3 closed" (the tab open at the last check), then the tab reached by number and
+	; its full path ("Tab 2 of 2, c:\Windows"): tab captions were often alike (author,
+	; 2026-12-07)
+	Say (FormatString (TcMsg ("msgTcTabClosed", msgTcTabClosed), IntToString (nMineCurBefore)), OT_STATUS)
+	Say (FormatString (TcMsg ("msgTcTabPosition", msgTcTabPosition), IntToString (TcTabCurrent (hList)), IntToString (nMine)), OT_STATUS)
+	TcSayTabLocked (hList)
+	TcSayActivePath ()
+endIf
+if hOther && nOtherBefore && nOther > nOtherBefore then
+	Say (TcMsg ("msgTcTabOpenedOther", msgTcTabOpenedOther), OT_STATUS)
+elIf hOther && nOtherBefore && nOther < nOtherBefore then
+	Say (TcMsg ("msgTcTabClosedOther", msgTcTabClosedOther), OT_STATUS)
+endIf
+TcRememberTabs ()
+EndFunction
+
+void function TcSayTabPosition ()
+; After Control+1 to Control+9, Control+Tab, Control+Shift+Tab: only "Tab 2" (and "locked").
+; A tab stands for a path, not for the item in focus, which JAWS said inconsistently (the
+; item in focus or the first one); the item stays quiet (author, 2026-12-07).
+if !TcIsFileListFocused () then
+	return
+endIf
+Say (FormatString (TcMsg ("msgTcTabNumber", msgTcTabNumber), IntToString (TcTabCurrent (GetFocus ()))), OT_STATUS)
+TcSayTabLocked (GetFocus ())
+TcRememberTabs ()
+EndFunction
+
+Script TcActivateTab ()
+var
+	int nTab,
+	int nCount
+if !TcIsFileListFocused () then
+	TypeCurrentScriptKey ()
+	return
+endIf
+; pressed twice quickly: "Tab 2" and the full path (author, 2026-12-07)
+if IsSameScript () then
+	Say (FormatString (TcMsg ("msgTcTabNumber", msgTcTabNumber), IntToString (TcTabCurrent (GetFocus ()))), OT_STATUS)
+	TcSayActivePath ()
+	return
+endIf
+; the digit of the key (Control+1 ... Control+9)
+let nTab = StringToInt (StringRight (GetCurrentScriptKeyName (), 1))
+let nCount = TcTabCount (GetFocus ())
+if nTab < 1 || nTab > nCount then
+	SayMessage (OT_ERROR, TcMsg ("msgTcNotAvailable", msgTcNotAvailable))
+	return
+endIf
+if nTab == TcTabCurrent (GetFocus ()) then
+	TcSayTabPosition ()
+	return
+endIf
+PostMessage (GetAppMainWindow (GetFocus ()), tcTcCommandMsg, tcCmActivateTabBase + nTab, 0)
+; the item reached is kept quiet as after a view change; "Tab 2" follows (2026-12-07)
+let giTcViewKeyTick = GetTickCount ()
+ScheduleFunction ("TcSayTabPosition", tcTabPathDelay)
+EndScript
+Script TcTabsMenu ()
+; Alt+Shift+T: the open tab ("Tab 2 of 3", "locked", the full path); pressed twice quickly,
+; TC's tab menu (author, 2026-12-07: there was no way to learn the open tab).
+if !TcIsFileListFocused () then
+	TypeCurrentScriptKey ()
+	return
+endIf
+if IsSameScript () then
+	; with one tab TC shows no tab bar and opens no menu (author, 2026-12-07)
+	if !TcPanelTabs (GetFocus ()) then
+		SayMessage (OT_ERROR, TcMsg ("msgTcNotAvailable", msgTcNotAvailable))
+		return
+	endIf
+	PostMessage (GetAppMainWindow (GetFocus ()), tcTcCommandMsg, tcCmDirTabsShowMenu, 0)
+	return
+endIf
+Say (FormatString (TcMsg ("msgTcTabPosition", msgTcTabPosition), IntToString (TcTabCurrent (GetFocus ())), IntToString (TcTabCount (GetFocus ()))), OT_STATUS)
+TcSayTabLocked (GetFocus ())
+TcSayActivePath ()
 EndScript
 
 ; ---------------------------------------------------------------------------
@@ -676,16 +998,6 @@ EndFunction
 int function TcListCount ()
 return StringToInt (StringSegment (PositionInGroup (), " ", -1))
 EndFunction
-
-Script TcSayActivePanel ()
-; Alt+Shift+A: only the active panel as TC names it ("LEFT"/"RIGHT"); the path has
-; its own key, Alt+Shift+P (decision 2026-11-18).
-if !TcIsFileListFocused () then
-	TypeCurrentScriptKey ()
-	return
-endIf
-SayMessage (OT_USER_REQUESTED_INFORMATION, FormatString (TcMsg ("msgTcActivePanel", msgTcActivePanel), GetObjectName (false, 1)))
-EndScript
 
 ; ---------------------------------------------------------------------------
 ; Insert marking (decision 2026-11-18): TC marks the item and moves to the next one.
@@ -815,44 +1127,25 @@ endIf
 ScheduleFunction ("TcSayListItemName", tcMarkResultDelay)
 EndFunction
 
-Script TcInsertMark ()
-; The Insert key chosen in Quick Settings (the other one is the JAWS key, so this script
-; is not called for it). Usage "double press": only the second quick press marks.
-; An Insert that is a JAWS key also runs this line before JAWSKey (measured 2026-11-25):
-; it only notes which key it was for TcJawsKeyTwice.
-var string sKey = GetCurrentScriptKeyName ()
-if TcInsertIsJawsKey (sKey) then
-	let gsTcJawsInsertKey = sKey
-	return
-endIf
-let gsTcJawsInsertKey = cscNull
-if TcDoublePressSelects ()
-&& !IsSameScript () then
-	return
-endIf
-TcMarkAndMove ()
-EndScript
-
 Script TcJawsKeyTwice ()
-; The JAWS key pressed alone. Needed in the key map: without it the JAWS key pressed
-; alone ran the Insert line (measured 2026-11-25). Does nothing (author, 2026-11-25),
-; except where an Insert that is a JAWS key marks pressed twice (numeric Insert with
-; double press, either Insert with "Both"). Timed here, because IsSameScript is never
-; true for it (tcJawsKeyTwiceTicks).
-if !TcJawsKeyTwiceMarks (gsTcJawsInsertKey) then
-	let giTcJawsKeyTick = 0
+; The JAWS key pressed alone (both Insert keys are JAWS keys in TC; decision of the author,
+; 2026-12-06, the same for JAWS and NVDA, replacing the Insert settings). Pressed twice
+; quickly in a file panel it marks the item and moves down (TcMarkAndMove); elsewhere it
+; passes the key on, as JAWS's own JAWSKey script does. Space is the usual way to mark.
+; The double press is timed here, within tcJawsKeyTwiceTicks (author, 2026-12-07: 300 ms,
+; shorter than JAWS's own interval for IsSameScript).
+if !giTcJawsKeyTick
+|| GetTickCount () - giTcJawsKeyTick > tcJawsKeyTwiceTicks then
+	let giTcJawsKeyTick = GetTickCount ()
 	return
 endIf
-; both presses must be the same Insert key
-if giTcJawsKeyTick
-&& gsTcJawsTickKey == gsTcJawsInsertKey
-&& GetTickCount () - giTcJawsKeyTick < tcJawsKeyTwiceTicks then
-	let giTcJawsKeyTick = 0
+; a third quick press starts a new pair
+let giTcJawsKeyTick = 0
+if TcIsFileListFocused () then
 	TcMarkAndMove ()
 	return
 endIf
-let giTcJawsKeyTick = GetTickCount ()
-let gsTcJawsTickKey = gsTcJawsInsertKey
+TypeCurrentScriptKey ()
 EndScript
 
 string function TcViewKeyMessage (string sKey)
@@ -882,8 +1175,6 @@ elIf sKey == "control+f7" then
 	return TcMsg ("msgTcUnsorted", msgTcUnsorted)
 elIf sKey == "control+q" then
 	return TcMsg ("msgTcViewQuickView", msgTcViewQuickView)
-elIf sKey == "control+t" then
-	return TcMsg ("msgTcViewNewTab", msgTcViewNewTab)
 elIf sKey == "control+f10" then
 	return TcMsg ("msgTcViewAllFiles", msgTcViewAllFiles)
 elIf sKey == "control+f11" then
@@ -1010,4 +1301,9 @@ endIf
 if giTcQuickSearchCaret > nLen then
 	let giTcQuickSearchCaret = nLen
 endIf
+EndFunction
+
+void function TcCheckTabsAfterKey ()
+; after Control+T, Control+Up Arrow or Control+W (KeyPressedEvent), the item kept quiet
+TcCheckTabs (true)
 EndFunction

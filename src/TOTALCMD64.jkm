@@ -15,19 +15,23 @@ Alt+7=TcSayColumn7
 Alt+8=TcSayColumn8
 Alt+9=TcSayColumn9
 Alt+Shift+P=TcSayPath
-Alt+Shift+A=TcSayActivePanel
+; folder tabs of the active panel (2026-12-06)
+Control+1=TcActivateTab
+Control+2=TcActivateTab
+Control+3=TcActivateTab
+Control+4=TcActivateTab
+Control+5=TcActivateTab
+Control+6=TcActivateTab
+Control+7=TcActivateTab
+Control+8=TcActivateTab
+Control+9=TcActivateTab
+Alt+Shift+T=TcTabsMenu
 ; Lister font size, Ctrl+0: back to the stored size, with a sound (decision 2026-11-20).
 ; The main keyboard "+" and "-" are not assigned here, so they keep their key echo; the
 ; scripts follow them in KeyPressedEvent.
 Control+0=TcListerZoomReset
-; Insert keys (decision 2026-11-25): which Insert marks is set in Quick Settings (Selection key,
-; Usage) and applied while Total Commander has the focus; a line for a key that is a JAWS key
-; is not used while JAWSKey has a line of its own: without it, the JAWS key pressed alone
-; ran the Insert line (measured 2026-11-25). The JAWS key alone does nothing, also twice.
-; JAWS's key names (Default.JKM modifiers): ExtInsert, NumInsert, and Insert for either.
-; The numeric Insert as a plain key is NumInsert; with only the Insert line it went to TC
-; without the script (measured 2026-11-25).
-ExtInsert=TcInsertMark
-NumInsert=TcInsertMark
-Insert=TcInsertMark
+; Insert keys (decision of the author, 2026-12-06): both are JAWS keys; the JAWS key pressed
+; twice quickly marks the item in a file panel and moves down (TcJawsKeyTwice). No ExtInsert,
+; NumInsert or Insert lines: while one exists, the JAWS key runs it before JAWSKey and
+; IsSameScript is never true (measured 2026-11-25).
 JAWSKey=TcJawsKeyTwice
