@@ -10,7 +10,7 @@ JAWS skripte koje slijepim korisnicima JAWS for Windows omogućuju i olakšavaju
 - Ciljna okolina: JAWS 2025 i noviji, Total Commander 64-bit (TOTALCMD64.EXE), bilo koji jezik sučelja TC-a
 - Korisnici: autor i drugi korisnici JAWS-a, zato sve mora raditi univerzalno, bez pretpostavki o jednom računalu
 - Pristupačnost: sve (skripte, instalacijski program, dokumentacija) mora biti potpuno upotrebljivo s JAWS-om
-- NVDA: nije cilj ovog projekta; za NVDA već postoji dodatak
+- NVDA: sestrinski projekt D:\Claude\Total Commander NVDA dodatak; odluke o ponašanju koje vrijede za oba čitača zapisuju se i ondje (docs\zadaci.md)
 - Licenca: MIT
 - Git: GitHub, javni repozitorij Total-Commander-Jaws-skripta, glavna grana main
 
@@ -25,6 +25,7 @@ JAWS skripte koje slijepim korisnicima JAWS for Windows omogućuju i olakšavaju
 - Vlastitih riječi neka bude što manje. Idu samo u .jsm (engleski, ugrađen kao rezerva) i u jezične datoteke TOTALCMD64.<jezik>.ini (UTF-8 s BOM-om), nikad u kod. Jezik bira korisnik u Quick Settings (odluka 2026-11-24), jer JAWS bez lokalizacije (hrvatski) koristi mapu enu.
 - U tekstovima koje korisnik čuje ili čita (pomoć, README) JAWS tipka se zove "Insert", a ne "JAWSKey". Nazive tipki skripta slaže sama (GetScriptKeyName, uz zamjenu JAWSKey u Insert), a ne preko %KeyFor (odluka 2026-11-18).
 - Označavanje (odluka 2026-12-06, ista za JAWS i NVDA, bez postavki): razmaknica je osnovni način i ostaje na mjestu. Oba Inserta su JAWS tipke (TOTALCMD64.jcf: JAWSInsertKey=3); JAWS tipka pritisnuta dvaput brzo u ploči označava i prelazi dalje ("Datoteka 1 selected, Datoteka 2"), drugdje propušta tipku kao JAWS-ov JAWSKey. Numerička tipkovnica nije naša stvar.
+- Kartice mapa (odluka 2026-12-07): kartica predstavlja putanju, a ne stavku u fokusu, pa se nakon radnji s karticama stavka ne govori. Tipke: Ctrl+1..9, Ctrl+Tab, Ctrl+Shift+Tab, Alt+Shift+T (dvaput izbornik).
 - Skripta mora raditi s tvorničkim postavkama TC-a. Razvoj i testovi idu na kopiji s tvorničkim postavkama (D:\TotalCommanderPortable(OS)). Installer TC-ove postavke ne dira; preporučene postavke su samo neobavezna preporuka, ako uopće zatrebaju (odluka 2026-11-18).
 - Ne mijenjaj korisnikov postojeći wincmd.ini bez izričitog pristanka.
 - Sve što se doda mora biti dokumentirano u README i u pomoći skripte (Insert+F1).
