@@ -79,15 +79,3 @@ TcShowReview (GetWindowName (hDlg), sBody)
 return true
 EndFunction
 
-Script TcVirtualReview ()
-; Alt+Shift+V: the review of the TC window in focus; elsewhere the key goes to TC.
-var handle hDlg
-let hDlg = GetRealWindow (GetFocus ())
-if GetWindowClass (hDlg) == wcTcMultiRename then
-	if !TcMrtReview (hDlg) then
-		SayMessage (OT_ERROR, TcMsg ("msgTcNotAvailable", msgTcNotAvailable))
-	endIf
-	return
-endIf
-TypeCurrentScriptKey ()
-EndScript

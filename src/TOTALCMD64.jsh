@@ -228,6 +228,16 @@ const
 	tcHtmlParagraph = "<p>%1</p>",
 	tcHtmlTable2 = "<table border=1><tr><th>%1</th><th>%2</th></tr>%3</table>",
 	tcHtmlRow2 = "<tr><td>%1</td><td>%2</td></tr>",
+	tcHtmlSubheading = "<h2>%1</h2>",
+	tcHtmlTable4 = "<table border=1>%1%2</table>",
+	tcHtmlHeaders4 = "<tr><th>%1</th><th>%2</th><th>%3</th><th>%4</th></tr>",
+	tcHtmlRow4 = "<tr><td>%1</td><td>%2</td><td>%3</td><td>%4</td></tr>",
+	; Synchronize dirs review: check boxes (BS_AUTOCHECKBOX in the button style), their state
+	; (BM_GETCHECK), the ">>" button beside "by content", digits of the status line
+	tcBsTypeMask = 15,
+	tcBsAutoCheckBox = 5,
+	tcBmGetCheck = 240,
+	tcMoreButton = ">>",
 	; Help texts name the JAWS key "Insert" (convention 2026-11-18); key names in .jkm use "JAWSKey"
 	tcJawsKeyName = "JAWSKey",
 	tcInsertKeyName = "Insert",

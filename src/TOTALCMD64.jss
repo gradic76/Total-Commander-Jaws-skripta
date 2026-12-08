@@ -18,6 +18,7 @@ include "TOTALCMD64_panels.jss"
 include "TOTALCMD64_dialogs.jss"
 include "TOTALCMD64_help.jss"
 include "TOTALCMD64_review.jss"
+include "TOTALCMD64_reviewsync.jss"
 
 
 int function IgnoreObjectAtLevel (int level)

@@ -83,7 +83,105 @@ New name
 @@
 ; Insert+H: %1 = the key of the virtual review
 @msgTcReviewHelp
-%1: virtual review; in Multi-Rename, a table of the old and new names in full.
+%1: virtual review; in Multi-Rename, a table of the old and new names in full; in Synchronize dirs, the result sorted by what will happen.
+@@
+; virtual review of Synchronize dirs (the same texts as the NVDA add-on, 2026-11-29)
+; the sides, when their folder names do not tell them apart
+@msgTcSyncLeft
+left
+@@
+@msgTcSyncRight
+right
+@@
+; table cells: no file on that side; %1 = folder name of a side; %1 = size as TC writes it
+@msgTcSyncNoFile
+no file
+@@
+@msgTcSyncOnlyIn
+only in %1
+@@
+@msgTcSyncSameDate
+same date
+@@
+@msgTcSyncBytes
+%1 bytes
+@@
+; a date for Windows (d day, MMMM month name, yyyy year), e.g. "2 March 2026"
+@msgTcDatePicture
+d MMMM yyyy
+@@
+; %1 = date, %2 = time of day, e.g. "2 March 2026 at 21:15"
+@msgTcDateAt
+%1 at %2
+@@
+@msgTcSyncResult
+Comparison result
+@@
+; %1 = full path of a side
+@msgTcSyncLeftPath
+Left: %1
+@@
+@msgTcSyncRightPath
+Right: %1
+@@
+; %1 = folder name of a side, %2 = count
+@msgTcSyncFilesIn
+Files in %1: %2
+@@
+@msgTcSyncDifferences
+Differences found: %1
+@@
+@msgTcSyncOnlyInCount
+Only in %1: %2
+@@
+@msgTcSyncEqualHidden
+Equal files not shown: %1
+@@
+@msgTcSyncWhatHappens
+What happens on Synchronize:
+@@
+; %1 = left folder name, %2 = right folder name
+@msgTcSyncAsymmetric
+Asymmetric: %2 becomes a copy of folder %1. What is not in folder %1 is deleted in folder %2. By default, folder %1 does not change.
+@@
+@msgTcSyncSymmetric
+Symmetric: copying goes both ways. What is on one side only is copied to the other, the newer version replaces the older one. Nothing is deleted.
+@@
+@msgTcSyncByContent
+The content of the files is compared too.
+@@
+@msgTcSyncSpaceBar
+The action for each file is changed with the space bar in the list; this review shows the current choice.
+@@
+; section headings; %1 = source folder name, %2 = target folder name
+@msgTcSyncCopiedLtoR
+Copied from left to right, %1 to %2
+@@
+@msgTcSyncCopiedRtoL
+Copied from right to left, %1 to %2
+@@
+; %1 = folder name of the side
+@msgTcSyncDeletedRight
+Deleted on the right, in folder %1
+@@
+@msgTcSyncDeletedLeft
+Deleted on the left, in folder %1
+@@
+@msgTcSyncSkipped
+Skipped
+@@
+@msgTcSyncNoAction
+No action (same date, different content)
+@@
+@msgTcSyncEqualFiles
+Equal
+@@
+; column headers (the sides are headed by their folder names)
+@msgTcSyncLocation
+Location
+@@
+@msgTcSyncNewerIn
+Newer in
 @@
 ; Insert+F1 in the list of tabs or folder history (2026-12-08)
 @msgTcHistoryHelp
