@@ -353,8 +353,8 @@ endIf
 TcSyncControls (hForm, hLeftEdit, hRightEdit, hAsym, hContent, nContentGap)
 if hLeftEdit
 && hRightEdit != hLeftEdit then
-	let sLeftPath = StringTrimTrailingBlanks (GetWindowName (hLeftEdit))
-	let sRightPath = StringTrimTrailingBlanks (GetWindowName (hRightEdit))
+	let sLeftPath = TcEditValue (hLeftEdit)
+	let sRightPath = TcEditValue (hRightEdit)
 	let sLeft = TcFolderName (sLeftPath)
 	let sRight = TcFolderName (sRightPath)
 	if StringLower (sLeft) == StringLower (sRight) then

@@ -326,6 +326,10 @@ Right file
 @msgTcChooseCommand
 Choose command
 @@
+; Change button bar: an empty button, the gap between groups of buttons
+@msgTcButtonSpace
+space
+@@
 @msgTcCmpSearch
 Search
 @@

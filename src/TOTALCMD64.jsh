@@ -164,6 +164,8 @@ const
 	wcTcHistoryForm = "THistoryForm",
 	; Choose command (picture button beside a Command field, e.g. Start menu, button bar)
 	wcTcCmdSelect = "TCmdSelForm",
+	; Change button bar (horizontal and vertical)
+	wcTcButtonChange = "TBUTTONCHANGEDLG",
 	; MSAA STATE_SYSTEM_FOCUSED; list box messages LB_GETCURSEL, LB_GETCOUNT; how long after a
 	; moving key JAWS's own list speech is kept quiet in Choose command (ms)
 	tcStateFocused = 4,

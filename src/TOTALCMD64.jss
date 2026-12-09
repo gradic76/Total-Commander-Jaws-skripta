@@ -245,12 +245,12 @@ if GetRealWindow (hwnd)
 	let gbTcCountOnReturn = true
 endIf
 TcSayHistoryName (hwnd)
-; The picture button beside a Command field (Start menu, button bar...), right before the
-; ">>" button: it opens TC's Choose command dialog, but had no name (Gordan, 2026-12-09)
+; The picture button right after a Command field (Start menu, button bar): it opens TC's
+; Choose command dialog, but had no name (Gordan, 2026-12-09)
 if GetWindowClass (hwnd) == wcButton
 && !GetWindowName (hwnd)
 && !GetObjectName ()
-&& TcIsBeforeMoreButton (hwnd) then
+&& TcIsBesideEdit (hwnd) then
 	IndicateControlType (WT_BUTTON, TcMsg ("msgTcChooseCommand", msgTcChooseCommand))
 	return true
 endIf
@@ -517,7 +517,7 @@ TcSayHistoryName (hwndFocus)
 ; as if the focus had moved, and lost the categories. A focus event for a list without the
 ; keyboard focus (its MSAA state; JAWS's GetFocus follows the event) is ignored; the
 ; categories are said by TcSayCmdSelectItem.
-if GetWindowClass (GetTopLevelWindow (hwndFocus)) == wcTcCmdSelect
+if TcIsOwnListDialog (GetTopLevelWindow (hwndFocus))
 && GetWindowClass (hwndFocus) == wcTcFileList
 && (!TcHasKeyboardFocus (hwndFocus)
 || GetTickCount () - giTcCmdKeyTick < tcCmdKeyTicks) then
@@ -563,7 +563,7 @@ var
 ; items are named "[-e-]", "[-+-]" and so on.
 TcSayHistoryName (curHwnd)
 ; Choose command: list items after a moving key are said by TcSayCmdSelectItem
-if GetWindowClass (GetTopLevelWindow (curHwnd)) == wcTcCmdSelect
+if TcIsOwnListDialog (GetTopLevelWindow (curHwnd))
 && GetWindowClass (curHwnd) == wcTcFileList
 && GetTickCount () - giTcCmdKeyTick < tcCmdKeyTicks then
 	return
@@ -779,7 +779,7 @@ endIf
 EndFunction
 
 Script SayPriorLine ()
-if GetWindowClass (GetTopLevelWindow (GetFocus ())) == wcTcCmdSelect then
+if TcIsOwnListDialog (GetTopLevelWindow (GetFocus ())) then
 	; Choose command: JAWS's own focus may be the other list (TcSayCmdSelectItem)
 	if TcCmdSelectEdge (false) then
 		PlaySound (FindJAWSSoundFile (tcListEdgeSound))
@@ -793,7 +793,7 @@ EndScript
 
 Script SayNextLine ()
 var int nCount
-if GetWindowClass (GetTopLevelWindow (GetFocus ())) == wcTcCmdSelect then
+if TcIsOwnListDialog (GetTopLevelWindow (GetFocus ())) then
 	if TcCmdSelectEdge (true) then
 		PlaySound (FindJAWSSoundFile (tcListEdgeSound))
 	endIf
@@ -834,13 +834,13 @@ if GetWindowClass (GetFocus ()) == wcTcHistoryForm
 || sKey == "home" || sKey == "end") then
 	TcQueueHistoryItem (true)
 endIf
-; Choose command: the item of the list with the keyboard focus is said by the scripts after a
-; moving key (TcSayCmdSelectItem); JAWS's own speech for it is kept quiet meanwhile
-if GetWindowClass (GetTopLevelWindow (GetFocus ())) == wcTcCmdSelect
+; Choose command and Change button bar: the item of the list with the keyboard focus is said
+; by the scripts after a moving key (TcSayOwnListItem); JAWS's own speech is kept quiet meanwhile
+if TcIsOwnListDialog (GetTopLevelWindow (GetFocus ()))
 && (sKey == "uparrow" || sKey == "downarrow" || sKey == "pageup" || sKey == "pagedown"
-|| sKey == "home" || sKey == "end") then
+|| sKey == "home" || sKey == "end" || sKey == "leftarrow" || sKey == "rightarrow") then
 	let giTcCmdKeyTick = GetTickCount ()
-	ScheduleFunction ("TcSayCmdSelectItem", tcHistoryItemDelay)
+	ScheduleFunction ("TcSayOwnListItem", tcHistoryItemDelay)
 endIf
 if GetWindowClass (GetTopLevelWindow (GetFocus ())) == wcTcCmdSelect
 && (sKey == "tab" || sKey == "shift+tab") then

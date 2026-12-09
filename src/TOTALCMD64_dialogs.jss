@@ -383,9 +383,11 @@ endIf
 TcSayCmdSelectItem ()
 EndFunction
 
-int function TcIsBeforeMoreButton (handle hwnd)
-; Whether a ">>" button touches hwnd on its right, on the same row (the picture button that
-; opens Choose command, measured 2026-12-09: 1203-1235 and ">>" 1235-1271, same top).
+int function TcIsBesideEdit (handle hwnd)
+; Whether an edit field touches hwnd on its left, on the same row: the picture button that
+; opens Choose command sits right after the Command field (Start menu: field to 1202, button
+; from 1203; button bar: field to 1103, button from 1104; measured 2026-12-09). In the button
+; bar a ">>" is not beside it, so the field is the mark.
 var
 	handle h,
 	int nLeft,
@@ -399,11 +401,10 @@ var
 GetWindowRect (hwnd, nLeft, nRight, nTop, nBottom)
 let h = GetFirstChild (GetParent (hwnd))
 while h
-	if h != hwnd
-	&& GetWindowClass (h) == wcButton
-	&& StringReplaceSubstrings (GetWindowName (h), "&", cscNull) == tcMoreButton then
+	if GetWindowClass (h) == wcEdit
+	&& IsWindowVisible (h) then
 		GetWindowRect (h, nL2, nR2, nT2, nB2)
-		if abs (nL2 - nRight) <= tcTouchGap
+		if abs (nLeft - nR2) <= tcTouchGap
 		&& abs (nT2 - nTop) < (nBottom - nTop) / 2 then
 			return true
 		endIf
@@ -411,4 +412,81 @@ while h
 	let h = GetNextWindow (h)
 endWhile
 return false
+EndFunction
+
+int function TcIsOwnListDialog (handle hTop)
+; Dialogs whose list items the scripts say themselves after a moving key: Choose command and
+; Change button bar (their items are empty or JAWS lost the focus; 2026-12-09).
+return GetWindowClass (hTop) == wcTcCmdSelect
+	|| GetWindowClass (hTop) == wcTcButtonChange
+EndFunction
+
+handle function TcEdgeChild (handle hParent, string sClass, int bLowest)
+; The visible direct child of a class that is highest (or lowest) in the window.
+var
+	handle h,
+	handle hFound,
+	int nLeft,
+	int nRight,
+	int nTop,
+	int nBottom,
+	int nFoundTop
+let h = GetFirstChild (hParent)
+while h
+	if GetWindowClass (h) == sClass
+	&& IsWindowVisible (h) then
+		GetWindowRect (h, nLeft, nRight, nTop, nBottom)
+		if !hFound
+		|| (bLowest && nTop > nFoundTop)
+		|| (!bLowest && nTop < nFoundTop) then
+			let hFound = h
+			let nFoundTop = nTop
+		endIf
+	endIf
+	let h = GetNextWindow (h)
+endWhile
+return hFound
+EndFunction
+
+void function TcSayButtonBarItem ()
+; Change button bar: the upper list shows the bar's buttons, the lower one the icons of the
+; icon file, both as pictures without text (measured 2026-12-09). For a button its tooltip is
+; said, or its command when it has none, or "space" for an empty one (a gap between groups);
+; for an icon only its position. The tooltip and the command are the lowest and the highest
+; edit field of the dialog, filled by TC for the chosen button (author, 2026-12-09).
+var
+	handle hDlg,
+	handle hList,
+	string sText,
+	int nCur,
+	int nCount
+let hDlg = GetTopLevelWindow (GetFocus ())
+let hList = TcFocusedListIn (hDlg)
+if !hList then
+	return
+endIf
+let nCur = SendMessage (hList, tcLbGetCurSel, 0, 0)
+let nCount = SendMessage (hList, tcLbGetCount, 0, 0)
+if nCur < 0 then
+	return
+endIf
+if hList == TcEdgeChild (hDlg, wcTcFileList, false) then
+	let sText = TcEditValue (TcEdgeChild (hDlg, wcEdit, true))
+	if !sText then
+		let sText = TcEditValue (TcEdgeChild (hDlg, wcEdit, false))
+	endIf
+	if !sText then
+		let sText = TcMsg ("msgTcButtonSpace", msgTcButtonSpace)
+	endIf
+	Say (sText, OT_LINE)
+endIf
+Say (FormatString (cmsgPosInGroup1, IntToString (nCur + 1), IntToString (nCount)), OT_POSITION)
+EndFunction
+
+void function TcSayOwnListItem ()
+if GetWindowClass (GetTopLevelWindow (GetFocus ())) == wcTcButtonChange then
+	TcSayButtonBarItem ()
+else
+	TcSayCmdSelectItem ()
+endIf
 EndFunction

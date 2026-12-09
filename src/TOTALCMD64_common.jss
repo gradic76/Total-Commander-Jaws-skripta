@@ -418,3 +418,16 @@ if oField then
 endIf
 return GetWindowText (hEdit, false)
 EndFunction
+
+string function TcEditValue (handle hEdit)
+; The text in an edit field, from its MSAA value: JAWS's GetWindowName gives the field's label
+; when it has one ("Naputak" instead of the tooltip, 2026-12-09).
+var
+	object oEdit,
+	int nChild
+let oEdit = GetObjectFromEvent (hEdit, tcObjIdClient, 0, nChild)
+if !oEdit then
+	return cscNull
+endIf
+return StringTrimTrailingBlanks (oEdit.accValue (0))
+EndFunction
