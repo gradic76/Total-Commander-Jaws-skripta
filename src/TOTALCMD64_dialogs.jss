@@ -271,3 +271,144 @@ if StringContains (sLine, ":") then
 endIf
 return sText
 EndFunction
+
+int function TcHasKeyboardFocus (handle hwnd)
+; Whether a window really has the keyboard focus, from its MSAA state: JAWS's GetFocus follows
+; focus events, also false ones (Choose command, 2026-12-09).
+var
+	object oWin,
+	int nChild
+let oWin = GetObjectFromEvent (hwnd, tcObjIdClient, 0, nChild)
+if !oWin then
+	return false
+endIf
+return (oWin.accState (0) & tcStateFocused) != 0
+EndFunction
+
+handle function TcFocusedListIn (handle hParent)
+; The list (LCLListBox) inside hParent, two levels deep, that has the keyboard focus.
+var
+	handle h,
+	handle h2
+let h = GetFirstChild (hParent)
+while h
+	if GetWindowClass (h) == wcTcFileList
+	&& TcHasKeyboardFocus (h) then
+		return h
+	endIf
+	let h2 = GetFirstChild (h)
+	while h2
+		if GetWindowClass (h2) == wcTcFileList
+		&& TcHasKeyboardFocus (h2) then
+			return h2
+		endIf
+		let h2 = GetNextWindow (h2)
+	endWhile
+	let h = GetNextWindow (h)
+endWhile
+return 0
+EndFunction
+
+void function TcSayCmdSelectItem ()
+; Choose command: after a moving key, the item and position of the list with the keyboard
+; focus. JAWS lost the categories after TC's false focus event for the command list (see
+; FocusChangedEventEx), so the scripts say both lists' items themselves (2026-12-09).
+var
+	handle hList,
+	object oList,
+	int nChild,
+	int nCur,
+	int nCount,
+	string sRow
+if GetWindowClass (GetTopLevelWindow (GetFocus ())) != wcTcCmdSelect then
+	return
+endIf
+let hList = TcFocusedListIn (GetTopLevelWindow (GetFocus ()))
+if !hList then
+	return
+endIf
+let nCur = SendMessage (hList, tcLbGetCurSel, 0, 0)
+let nCount = SendMessage (hList, tcLbGetCount, 0, 0)
+let oList = GetObjectFromEvent (hList, tcObjIdClient, 0, nChild)
+if nCur < 0
+|| !oList then
+	return
+endIf
+; a command row is "cm_Config<tab>490<tab>description": the internal number is left out
+let sRow = oList.accName (nCur + 1)
+if StringSegmentCount (sRow, tcColumnDelim) >= 3 then
+	let sRow = StringSegment (sRow, tcColumnDelim, 1) + ", " + StringSegment (sRow, tcColumnDelim, 3)
+endIf
+Say (sRow, OT_LINE)
+Say (FormatString (cmsgPosInGroup1, IntToString (nCur + 1), IntToString (nCount)), OT_POSITION)
+EndFunction
+
+int function TcCmdSelectEdge (int bBottom)
+; Choose command: whether the list with the keyboard focus is at its top (or bottom) item.
+var
+	handle hList,
+	int nCur
+let hList = TcFocusedListIn (GetTopLevelWindow (GetFocus ()))
+if !hList then
+	return false
+endIf
+let nCur = SendMessage (hList, tcLbGetCurSel, 0, 0)
+if bBottom then
+	return nCur >= 0
+		&& nCur == SendMessage (hList, tcLbGetCount, 0, 0) - 1
+endIf
+return nCur == 0
+EndFunction
+
+void function TcCmdSelectAfterTab ()
+; Choose command: after Tab, the first move from one list to the other was silent, since JAWS
+; already took the command list for the focus after TC's false focus event (2026-12-09). When
+; no focus change was spoken since the key, the list's name, item and position are said.
+var
+	handle hList,
+	object oList,
+	int nChild
+if giTcCmdFocusTick >= giTcCmdTabTick
+|| GetWindowClass (GetTopLevelWindow (GetFocus ())) != wcTcCmdSelect then
+	return
+endIf
+let hList = TcFocusedListIn (GetTopLevelWindow (GetFocus ()))
+if !hList then
+	return
+endIf
+let oList = GetObjectFromEvent (hList, tcObjIdClient, 0, nChild)
+if oList then
+	Say (oList.accName (0), OT_CONTROL_NAME)
+endIf
+TcSayCmdSelectItem ()
+EndFunction
+
+int function TcIsBeforeMoreButton (handle hwnd)
+; Whether a ">>" button touches hwnd on its right, on the same row (the picture button that
+; opens Choose command, measured 2026-12-09: 1203-1235 and ">>" 1235-1271, same top).
+var
+	handle h,
+	int nLeft,
+	int nRight,
+	int nTop,
+	int nBottom,
+	int nL2,
+	int nR2,
+	int nT2,
+	int nB2
+GetWindowRect (hwnd, nLeft, nRight, nTop, nBottom)
+let h = GetFirstChild (GetParent (hwnd))
+while h
+	if h != hwnd
+	&& GetWindowClass (h) == wcButton
+	&& StringReplaceSubstrings (GetWindowName (h), "&", cscNull) == tcMoreButton then
+		GetWindowRect (h, nL2, nR2, nT2, nB2)
+		if abs (nL2 - nRight) <= tcTouchGap
+		&& abs (nT2 - nTop) < (nBottom - nTop) / 2 then
+			return true
+		endIf
+	endIf
+	let h = GetNextWindow (h)
+endWhile
+return false
+EndFunction

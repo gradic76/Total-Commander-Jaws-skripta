@@ -322,6 +322,10 @@ Right file
 @@
 
 ; Compare by content: the two picture buttons open TC's search
+; the picture button beside a Command field (Start menu, button bar): TC's dialog title
+@msgTcChooseCommand
+Choose command
+@@
 @msgTcCmpSearch
 Search
 @@

@@ -38,6 +38,11 @@ Sve je u NVDA dodatku napravljeno, izmjereno i Gordan je provjerio uhom. Pojedin
 - Sys Info (izbornik Naredbe, odmah uz Usklađivanje mapa) nije čitljiv; Gordan na njega nailazi u prolazu. Prvo se mjeri i rješava u NVDA dodatku, pa isto ovdje.
 - Virtualni pregled (NVDA Alt+Shift+V, review.py) za višestruko preimenovanje i usklađivanje mapa: isti pregled ovdje, konačna tipka ista za oba čitača (Insert+Shift+V slobodan u JAWS-u 2025).
 
+## Izbornik Start i Izaberi naredbu (2026-12-09)
+
+- Izbornik Start u TC-ovoj traci izbornika je TC-ov vlastiti izbornik naredbi (TUSERMENUCHANGE "Promjena izbornika start"), ne Windowsov. Dijalog je čitljiv osim gumba sa slikom između polja Naredba i ">>" (bez teksta i MSAA imena; Gordan: otvara "Izaberi naredbu"). Isti gumb vjerojatno i u Konfiguraciji, Razno, uz "Tipka:". NAPRAVLJENO, provjereno uhom 2026-12-09: ime "Izaberi naredbu" (naslov TC-ova dijaloga; msgTcChooseCommand, 21 jezik), prepoznavanje po položaju: gumb bez imena kojem ">>" dodiruje desni rub u istom retku (TcIsBeforeMoreButton).
+- Izaberi naredbu (TCmdSelForm): popisi Kategorija i Naredba (redak "cm_X<tab>broj<tab>opis") i polje Filtar. Pri svakoj promjeni kategorije TC puni popis naredbi i šalje lažni događaj fokusa za njega; Windows-fokus ostaje u kategorijama (izmjereno praćenjem fokusa). JAWS je govorio "Naredba, cm_..., 1 of 46" i izgubio kategorije. NAPRAVLJENO, provjereno uhom (Gordan: "sad je dobro"): lažni događaj (popis bez MSAA stanja "fokusirano") se zanemaruje; nakon tipke za kretanje skripta sama kaže stavku i položaj popisa sa stvarnim fokusom (naredba kao "cm_Config, opis", bez internog broja); zvuk ruba po stvarnom popisu; nakon Taba, ako JAWS u 200 ms ništa ne najavi, skripta kaže ime popisa, stavku i položaj. JAWS-ov GetFocus slijedi događaje, i lažne: stvarni fokus se čita iz MSAA stanja prozora (TcHasKeyboardFocus).
+
 ## Gotovo
 
 - Prošireni Insert u TC-u označava, numerički ostaje JAWS tipka (TOTALCMD64.jcf).

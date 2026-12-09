@@ -245,6 +245,15 @@ if GetRealWindow (hwnd)
 	let gbTcCountOnReturn = true
 endIf
 TcSayHistoryName (hwnd)
+; The picture button beside a Command field (Start menu, button bar...), right before the
+; ">>" button: it opens TC's Choose command dialog, but had no name (Gordan, 2026-12-09)
+if GetWindowClass (hwnd) == wcButton
+&& !GetWindowName (hwnd)
+&& !GetObjectName ()
+&& TcIsBeforeMoreButton (hwnd) then
+	IndicateControlType (WT_BUTTON, TcMsg ("msgTcChooseCommand", msgTcChooseCommand))
+	return true
+endIf
 ; Explorer Preview in Lister (8): JAWS said TC's internal window name
 ; "tc_preview_host_window" on entering and leaving it (author: silence it, 2026-11-20).
 if TcIsPreviewHost (hwnd) then
@@ -502,6 +511,22 @@ void function FocusChangedEventEx (handle hwndFocus, int nObject, int nChild,
 ; the computed size used to be spoken, but after Space the author wants silence; the size
 ; is on Alt+1 (2026-12-01).
 TcSayHistoryName (hwndFocus)
+; Choose command (the picture button beside a Command field): TC refills the command list on
+; every move in the category list and reports a focus event for it, although the keyboard
+; focus stays in the categories (measured 2026-12-09); JAWS said "Naredba, cm_..., 1 of 46"
+; as if the focus had moved, and lost the categories. A focus event for a list without the
+; keyboard focus (its MSAA state; JAWS's GetFocus follows the event) is ignored; the
+; categories are said by TcSayCmdSelectItem.
+if GetWindowClass (GetTopLevelWindow (hwndFocus)) == wcTcCmdSelect
+&& GetWindowClass (hwndFocus) == wcTcFileList
+&& (!TcHasKeyboardFocus (hwndFocus)
+|| GetTickCount () - giTcCmdKeyTick < tcCmdKeyTicks) then
+	return
+endIf
+if GetWindowClass (GetTopLevelWindow (hwndFocus)) == wcTcCmdSelect then
+	; JAWS says this focus change itself (TcCmdSelectAfterTab)
+	let giTcCmdFocusTick = GetTickCount ()
+endIf
 if hwndFocus == hwndPrevFocus
 && nChild == nPrevChild
 && GetWindowClass (hwndFocus) == wcTcFileList
@@ -537,6 +562,12 @@ var
 ; Drive menu (Alt+F1/Alt+F2): the event comes from the open drop-down list (ComboLBox);
 ; items are named "[-e-]", "[-+-]" and so on.
 TcSayHistoryName (curHwnd)
+; Choose command: list items after a moving key are said by TcSayCmdSelectItem
+if GetWindowClass (GetTopLevelWindow (curHwnd)) == wcTcCmdSelect
+&& GetWindowClass (curHwnd) == wcTcFileList
+&& GetTickCount () - giTcCmdKeyTick < tcCmdKeyTicks then
+	return
+endIf
 let sItem = GetObjectName ()
 if GetWindowClass (curHwnd) == wcComboList
 && StringContains (sItem, tcDriveItemStart) then
@@ -748,7 +779,12 @@ endIf
 EndFunction
 
 Script SayPriorLine ()
-if TcIsFileListFocused ()
+if GetWindowClass (GetTopLevelWindow (GetFocus ())) == wcTcCmdSelect then
+	; Choose command: JAWS's own focus may be the other list (TcSayCmdSelectItem)
+	if TcCmdSelectEdge (false) then
+		PlaySound (FindJAWSSoundFile (tcListEdgeSound))
+	endIf
+elIf TcIsFileListFocused ()
 && TcListIndex () == 1 then
 	PlaySound (FindJAWSSoundFile (tcListEdgeSound))
 endIf
@@ -757,7 +793,11 @@ EndScript
 
 Script SayNextLine ()
 var int nCount
-if TcIsFileListFocused () then
+if GetWindowClass (GetTopLevelWindow (GetFocus ())) == wcTcCmdSelect then
+	if TcCmdSelectEdge (true) then
+		PlaySound (FindJAWSSoundFile (tcListEdgeSound))
+	endIf
+elIf TcIsFileListFocused () then
 	let nCount = TcListCount ()
 	if nCount > 0
 	&& TcListIndex () == nCount then
@@ -793,6 +833,19 @@ if GetWindowClass (GetFocus ()) == wcTcHistoryForm
 && (sKey == "uparrow" || sKey == "downarrow" || sKey == "pageup" || sKey == "pagedown"
 || sKey == "home" || sKey == "end") then
 	TcQueueHistoryItem (true)
+endIf
+; Choose command: the item of the list with the keyboard focus is said by the scripts after a
+; moving key (TcSayCmdSelectItem); JAWS's own speech for it is kept quiet meanwhile
+if GetWindowClass (GetTopLevelWindow (GetFocus ())) == wcTcCmdSelect
+&& (sKey == "uparrow" || sKey == "downarrow" || sKey == "pageup" || sKey == "pagedown"
+|| sKey == "home" || sKey == "end") then
+	let giTcCmdKeyTick = GetTickCount ()
+	ScheduleFunction ("TcSayCmdSelectItem", tcHistoryItemDelay)
+endIf
+if GetWindowClass (GetTopLevelWindow (GetFocus ())) == wcTcCmdSelect
+&& (sKey == "tab" || sKey == "shift+tab") then
+	let giTcCmdTabTick = GetTickCount ()
+	ScheduleFunction ("TcCmdSelectAfterTab", tcCmdTabDelay)
 endIf
 if GetWindowClass (GetTopLevelWindow (GetFocus ())) == wcTcSync
 && TcSyncShowMessage (sKey) then

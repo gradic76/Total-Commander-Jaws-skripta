@@ -162,6 +162,16 @@ const
 	; List of tabs (Ctrl+Shift+A) and folder history (Alt+Down): one window class, titled
 	; "PathSelForm"; the current item is the window's MSAA name (measured 2026-12-08)
 	wcTcHistoryForm = "THistoryForm",
+	; Choose command (picture button beside a Command field, e.g. Start menu, button bar)
+	wcTcCmdSelect = "TCmdSelForm",
+	; MSAA STATE_SYSTEM_FOCUSED; list box messages LB_GETCURSEL, LB_GETCOUNT; how long after a
+	; moving key JAWS's own list speech is kept quiet in Choose command (ms)
+	tcStateFocused = 4,
+	tcLbGetCurSel = 392,
+	tcLbGetCount = 395,
+	tcCmdKeyTicks = 1000,
+	; after Tab: how long JAWS may take to say the focus change itself (tenths of a second)
+	tcCmdTabDelay = 2,
 	tcMsgMaxLines = 20,
 	wcButton = "Button",
 	; Copy/move progress window; matched as a prefix (seen: TDLG2FILEACTIONMIN)
@@ -238,6 +248,8 @@ const
 	tcBsAutoCheckBox = 5,
 	tcBmGetCheck = 240,
 	tcMoreButton = ">>",
+	; two controls closer than this (pixels) touch
+	tcTouchGap = 4,
 	; Help texts name the JAWS key "Insert" (convention 2026-11-18); key names in .jkm use "JAWSKey"
 	tcJawsKeyName = "JAWSKey",
 	tcInsertKeyName = "Insert",
@@ -367,6 +379,11 @@ globals
 	int giTcHistoryKeyTick,
 	; time of the last Ctrl+Shift+A
 	int giTcTabListKeyTick,
+	; time of the last moving key in Choose command
+	int giTcCmdKeyTick,
+	; Choose command: time of the last Tab, and of the last focus change JAWS said
+	int giTcCmdTabTick,
+	int giTcCmdFocusTick,
 	; history window (list of tabs or folder history): the window, its title, the item and
 	; row last said, which part of the list it was in, a moving key waiting, the timer
 	handle ghTcHistoryForm,
