@@ -412,11 +412,11 @@ Show text cursor
 
 ; View and sort keys (Ctrl+F1 to Ctrl+F8): said after the key, worded as in TC's Show menu
 @msgTcViewBrief
-Brief view
+Brief
 @@
 
 @msgTcViewFull
-Full view
+Full
 @@
 
 @msgTcViewThumbnails
@@ -424,15 +424,15 @@ Thumbnail view
 @@
 
 @msgTcViewComments
-Comments view
+Comments
 @@
 
 @msgTcViewTree
-Tree view
+Tree
 @@
 
 @msgTcViewSeparateTree
-Separate tree
+Separate Tree
 @@
 
 @msgTcSortName
