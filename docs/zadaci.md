@@ -17,6 +17,11 @@ Označavanje (Gordan, 2026-12-01), napravljeno, Insert djelomično preslušan:
 
 Sys Info (Naredbe, uz Usklađivanje mapa), zatvoreno (Gordan, 2026-12-01): s JAWS-om je čitljiv bez skripte, Insert+B ga pročita, a virtualizacija prozora (Insert+Alt+W) pokazuje sve. NVDA dodatak za isto ima vlastito čitanje (ondje nema virtualizacije).
 
+## Iz NVDA projekta, veliki pregled (Gordan, 2026-12-09)
+
+- Prelazak između ploča (Tab): kad ploča ima više kartica, iza TC-ova imena ploče i aktivna kartica ("LIJEVO, Kartica 1"). U NVDA dodatku napravljeno; isto ovdje.
+- Ctrl+broj dvaput brzo: u NVDA-u se broj čuo dvaput (drugi pritisak stigne nakon javljanja prvog), pa drugi pritisak sad kaže samo putanju. Provjeriti uhom čuje li se u JAWS-u broj dvaput.
+
 ## PRIJENOS IZ NVDA PROJEKTA (2026-12-06), napraviti ovim redom prije administracije
 
 Sve je u NVDA dodatku napravljeno, izmjereno i Gordan je provjerio uhom. Pojedinosti, mjerni koraci i kod: NVDA projekt (docs\zadaci.md, docs\stanje.md, tests\faza3\19-53, addon\appModules\totalcmd). Prepoznavanje po strukturi, riječi u jezične datoteke; prije izrade izmjeriti kako to JAWS već čita (Insert+Alt+W možda pokriva dio).
