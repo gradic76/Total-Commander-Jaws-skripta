@@ -217,9 +217,9 @@ line %1
 @msgTcCmpLines
 lines %1 to %2
 @@
-; the change within a row: %1 = the changes; old and new words; words on one side only
+; the difference within a row (author, 2026-12-09: "difference", not "changed"): %1 = the parts; old and new words; words on one side only
 @msgTcCmpChanged
-Changed: %1
+Difference: %1
 @@
 @msgTcCmpChangeTo
 %1, to: %2
