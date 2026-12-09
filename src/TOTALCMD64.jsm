@@ -83,7 +83,7 @@ New name
 @@
 ; Insert+H: %1 = the key of the virtual review
 @msgTcReviewHelp
-%1: virtual review; in Multi-Rename, a table of the old and new names in full; in Synchronize dirs, the result sorted by what will happen.
+%1: virtual review; in Multi-Rename, a table of the old and new names in full; in Synchronize dirs, the result sorted by what will happen; in Compare by content, the differing lines and what changed in them.
 @@
 ; virtual review of Synchronize dirs (the same texts as the NVDA add-on, 2026-11-29)
 ; the sides, when their folder names do not tell them apart
@@ -182,6 +182,60 @@ Location
 @@
 @msgTcSyncNewerIn
 Newer in
+@@
+; virtual review of Compare by content (the same texts as the NVDA add-on, 2026-11-29)
+@msgTcCmpTcMarks
+The differences are the ones Total Commander marks, with its options.
+@@
+@msgTcCmpBinary
+Binary files: Total Commander compares them byte by byte; the differences are not shown here.
+@@
+; the JAWS review takes the rows from the panes, which cut long lines
+@msgTcCmpPaneText
+Long lines are shown only as far as the window is wide.
+@@
+@msgTcCmpBeginningOnly
+Only the beginning of the files was read.
+@@
+; the sides; %1 = side, for a row changed in Editing mode and not saved yet
+@msgTcCmpLeftSide
+Left
+@@
+@msgTcCmpRightSide
+Right
+@@
+@msgTcCmpSideChanged
+%1, changed
+@@
+; headings: %1 = number of the difference, %2 = "line 45" or "lines 45 to 47"
+@msgTcCmpDifference
+Difference %1, %2
+@@
+@msgTcCmpLine
+line %1
+@@
+@msgTcCmpLines
+lines %1 to %2
+@@
+; the change within a row: %1 = the changes; old and new words; words on one side only
+@msgTcCmpChanged
+Changed: %1
+@@
+@msgTcCmpChangeTo
+%1, to: %2
+@@
+@msgTcCmpOnlyRight
+only on the right: %1
+@@
+@msgTcCmpOnlyLeft
+only on the left: %1
+@@
+@msgTcCmpSpacesOnly
+spaces only
+@@
+; a side of the compare review without text (JAWS's own "blank" is English only)
+@msgTcBlank
+blank
 @@
 ; Insert+F1 in the list of tabs or folder history (2026-12-08)
 @msgTcHistoryHelp

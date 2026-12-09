@@ -269,10 +269,6 @@ return FormatString (tcHtmlRow4, TcHtmlText (sPlace),
 	TcHtmlText (StringSegment (sCells, tcLineDelim, 3)))
 EndFunction
 
-string function TcHtmlLine (string sText)
-return FormatString (tcHtmlParagraph, TcHtmlText (sText))
-EndFunction
-
 string function TcSyncSection (string sHeading, string sRows, int nRows, string sHeaders)
 ; A heading with the count and the table of one kind of action; nothing for an empty kind.
 if !nRows then
@@ -492,6 +488,12 @@ if GetWindowClass (hDlg) == wcTcMultiRename then
 	return
 endIf
 let hDlg = GetTopLevelWindow (GetFocus ())
+if GetWindowClass (hDlg) == wcTcCompare then
+	if !TcCmpReview (hDlg) then
+		SayMessage (OT_ERROR, TcMsg ("msgTcNotAvailable", msgTcNotAvailable))
+	endIf
+	return
+endIf
 if GetWindowClass (hDlg) == wcTcSync then
 	if !TcSyncReview (hDlg) then
 		SayMessage (OT_ERROR, TcMsg ("msgTcNotAvailable", msgTcNotAvailable))

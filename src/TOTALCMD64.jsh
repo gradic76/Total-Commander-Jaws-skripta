@@ -250,6 +250,20 @@ const
 	tcBsAutoCheckBox = 5,
 	tcBmGetCheck = 240,
 	tcMoreButton = ">>",
+	; Compare by content review: rows read per page, pages at most, the wait after scrolling
+	; (tenths of a second), WM_VSCROLL and its SB_ codes, hex digits of the binary view
+	tcCmpPageRows = 120,
+	; how far into a pane the cursor is put to reach a row's first character (its line number,
+	; painted with the number's colour, 2026-12-09)
+	tcCmpNumberX = 3,
+	tcCmpMaxPages = 200,
+	tcCmpScrollDelay = 2,
+	tcWmVScroll = 277,
+	tcSbLineDown = 1,
+	tcSbPageDown = 3,
+	tcSbTop = 6,
+	tcSbEndScroll = 8,
+	tcHexDigits = "0123456789ABCDEF",
 	; two controls closer than this (pixels) touch
 	tcTouchGap = 4,
 	; Help texts name the JAWS key "Insert" (convention 2026-11-18); key names in .jkm use "JAWSKey"

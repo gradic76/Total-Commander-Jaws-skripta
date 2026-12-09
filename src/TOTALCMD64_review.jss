@@ -79,3 +79,7 @@ TcShowReview (GetWindowName (hDlg), sBody)
 return true
 EndFunction
 
+
+string function TcHtmlLine (string sText)
+return FormatString (tcHtmlParagraph, TcHtmlText (sText))
+EndFunction
