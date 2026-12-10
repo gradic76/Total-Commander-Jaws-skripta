@@ -1190,6 +1190,7 @@ void function TcSayTabPosition ()
 ; After Control+1 to Control+9, Control+Tab, Control+Shift+Tab: only "Tab 2" (and "locked").
 ; A tab stands for a path, not for the item in focus, which JAWS said inconsistently (the
 ; item in focus or the first one); the item stays quiet (author, 2026-12-07).
+let giTcTabTimer = 0
 if !TcIsFileListFocused () then
 	return
 endIf
@@ -1206,9 +1207,15 @@ if !TcIsFileListFocused () then
 	TypeCurrentScriptKey ()
 	return
 endIf
-; pressed twice quickly: "Tab 2" and the full path (author, 2026-12-07)
+; pressed twice quickly: the full path (author, 2026-12-07). The number was heard twice when
+; the first press had already said it (NVDA review, 2026-12-09), so it is said here only when
+; the first press's "Tab 2" was still waiting.
 if IsSameScript () then
-	Say (FormatString (TcMsg ("msgTcTabNumber", msgTcTabNumber), IntToString (TcTabCurrent (GetFocus ()))), OT_STATUS)
+	if giTcTabTimer
+	&& UnScheduleFunction (giTcTabTimer) then
+		Say (FormatString (TcMsg ("msgTcTabNumber", msgTcTabNumber), IntToString (TcTabCurrent (GetFocus ()))), OT_STATUS)
+	endIf
+	let giTcTabTimer = 0
 	TcSayActivePath ()
 	return
 endIf
@@ -1226,7 +1233,7 @@ endIf
 PostMessage (GetAppMainWindow (GetFocus ()), tcTcCommandMsg, tcCmActivateTabBase + nTab, 0)
 ; the item reached is kept quiet as after a view change; "Tab 2" follows (2026-12-07)
 let giTcViewKeyTick = GetTickCount ()
-ScheduleFunction ("TcSayTabPosition", tcTabPathDelay)
+let giTcTabTimer = ScheduleFunction ("TcSayTabPosition", tcTabPathDelay)
 EndScript
 Script TcTabsMenu ()
 ; Alt+Shift+T: the open tab ("Tab 2 of 3", "locked", the full path); pressed twice quickly,

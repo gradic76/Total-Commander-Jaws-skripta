@@ -454,6 +454,14 @@ if GetWindowClass (hwnd) == wcTcFileList
 	if sPanel then
 		Say (sPanel, OT_CONTROL_NAME)
 	endIf
+	; With more than one folder tab, the active tab after TC's panel name ("LIJEVO, Tab 1"),
+	; so moving between the panels tells which tab is there (author, 2026-12-09, as in the
+	; NVDA add-on)
+	if GetWindowClass (GetParent (hwnd)) == wcTcMain
+	&& TcTabCount (hwnd) > 1 then
+		Say (FormatString (TcMsg ("msgTcTabNumber", msgTcTabNumber), IntToString (TcTabCurrent (hwnd))), OT_CONTROL_NAME)
+		TcSayTabLocked (hwnd)
+	endIf
 	TcSayListItemName ()
 	Say (TcPanelPosition (), OT_POSITION)
 	; Back from any TC dialog or window: if items are still marked, their count follows, so
@@ -986,7 +994,7 @@ if TcIsFileListFocused () then
 	if (sKey == tcNextTabKey || sKey == tcPrevTabKey)
 	&& TcIsFileListFocused () then
 		let giTcViewKeyTick = GetTickCount ()
-		ScheduleFunction ("TcSayTabPosition", tcTabPathDelay)
+		let giTcTabTimer = ScheduleFunction ("TcSayTabPosition", tcTabPathDelay)
 	endIf
 	; Control+T (new tab), Control+Up Arrow (folder under the cursor in a new tab) and
 	; Control+W (close tab): said once the tab count has changed (TcCheckTabs, 2026-12-07)

@@ -397,6 +397,8 @@ globals
 	int giTcTabListKeyTick,
 	; time of the last moving key in Choose command
 	int giTcCmdKeyTick,
+	; folder tabs: the scheduled "Tab 2" after a tab key, while it waits
+	int giTcTabTimer,
 	; Choose command: time of the last Tab, and of the last focus change JAWS said
 	int giTcCmdTabTick,
 	int giTcCmdFocusTick,

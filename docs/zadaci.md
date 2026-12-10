@@ -19,8 +19,8 @@ Sys Info (Naredbe, uz Usklađivanje mapa), zatvoreno (Gordan, 2026-12-01): s JAW
 
 ## Iz NVDA projekta, veliki pregled (Gordan, 2026-12-09)
 
-- Prelazak između ploča (Tab): kad ploča ima više kartica, iza TC-ova imena ploče i aktivna kartica ("LIJEVO, Kartica 1"). U NVDA dodatku napravljeno; isto ovdje.
-- Ctrl+broj dvaput brzo: u NVDA-u se broj čuo dvaput (drugi pritisak stigne nakon javljanja prvog), pa drugi pritisak sad kaže samo putanju. Provjeriti uhom čuje li se u JAWS-u broj dvaput.
+- Prelazak između ploča (Tab): kad ploča ima više kartica, iza TC-ova imena ploče i aktivna kartica ("LIJEVO, Kartica 1"). NAPRAVLJENO i provjereno uhom 2026-12-10.
+- Ctrl+broj dvaput brzo: drugi pritisak kaže samo putanju; broj samo ako prvi pritisak još nije stigao reći "Kartica 2" (UnScheduleFunction). NAPRAVLJENO i provjereno uhom 2026-12-10.
 
 ## PRIJENOS IZ NVDA PROJEKTA (2026-12-06), napraviti ovim redom prije administracije
 
