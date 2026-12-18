@@ -28,7 +28,7 @@ foreach ($ext in "jss", "jsh", "jsm", "jsd") {
 Copy-Item (Join-Path $src "TOTALCMD64_*.jss") $dest -Force
 # Language files and Quick Settings (Insert+V)
 Copy-Item (Join-Path $src "TOTALCMD64.*.ini") $dest -Force
-# HTML manuals, opened by Insert+F1 pressed twice (toolsmake-manual-html.ps1)
+# HTML manuals, opened by Insert+F1 pressed twice (tools\make-manual-html.ps1)
 Copy-Item (Join-Path $src "TOTALCMD64.*.html") $dest -Force
 foreach ($ext in "qs", "qsm") { Copy-Item (Join-Path $src "TOTALCMD64.$ext") $dest -Force }
 
