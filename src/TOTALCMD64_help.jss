@@ -107,7 +107,10 @@ if GetWindowClass (GetTopLevelWindow (GetFocus ())) == wcTcCompare then
 	return
 endIf
 if GetWindowClass (GetTopLevelWindow (GetFocus ())) == wcTcSync then
-	TcShowHelp (FormatString (TcMsg ("msgTcSyncHelp", msgTcSyncHelp), TcKeyName ("SayLine")))
+	TcShowHelp (FormatString (TcMsg ("msgTcSyncHelp", msgTcSyncHelp), TcKeyName ("SayLine"),
+		TcMsg ("msgTcSyncShowLeft", msgTcSyncShowLeft), TcMsg ("msgTcSyncShowEqual", msgTcSyncShowEqual),
+		TcMsg ("msgTcSyncShowUnequal", msgTcSyncShowUnequal), TcMsg ("msgTcSyncShowRight", msgTcSyncShowRight),
+		TcMsg ("msgTcSyncShowDuplicates", msgTcSyncShowDuplicates), TcMsg ("msgTcSyncShowSingles", msgTcSyncShowSingles)))
 	return
 endIf
 PerformScript ScreenSensitiveHelp ()

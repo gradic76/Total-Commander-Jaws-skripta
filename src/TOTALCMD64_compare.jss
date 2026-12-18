@@ -80,10 +80,11 @@ return StringTrimLeadingBlanks (StringChopLeft (sLine, nPos))
 EndFunction
 
 string function TcCmpLineForSpeech (string sLine)
-; A line with nothing after its number gets JAWS's "blank".
+; A line with nothing after its number gets our "blank" (msgTcBlank, as in the review; JAWS's
+; own word is English only, 2026-12-18).
 let sLine = StringTrimTrailingBlanks (StringTrimLeadingBlanks (sLine))
 if !TcCmpLineContent (sLine) then
-	return sLine + " " + cmsgBlank1
+	return sLine + " " + TcMsg ("msgTcBlank", msgTcBlank)
 endIf
 return sLine
 EndFunction

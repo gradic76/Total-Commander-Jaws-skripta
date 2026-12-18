@@ -9,7 +9,7 @@ Total Commander
 
 ; Insert+Q: script set version, %1 = version
 @msgTcVersion
-Total Commander JAWS scripts, version %1
+Blind Commander by Nemoviz, version %1
 @@
 
 ; Overwrite dialog opened.
@@ -251,18 +251,19 @@ Enter: opens the item. Escape: closes the list.
 Load or edit names
 @@
 
-; Insert+F1 in the synchronize dirs window
+; Insert+F1 in the synchronize dirs window; %1 = key for the whole row, %2 to %7 = the names of
+; the Show buttons (msgTcSyncShowLeft ... msgTcSyncShowSingles, TC's own texts)
 @msgTcSyncHelp
 Synchronize directories
 Arrow keys in the results: the file name and its relation: equal, different, left to right, right to left, left only, right only, not compared yet, or skip.
 %1: the whole row with sizes and dates.
 Space: changes the copy direction of the row or switches it off (skip). JAWS reads Total Commander's own announcement of the changed row as it is.
-Control+Shift+L: show left to right.
-Control+Shift+E: show equal.
-Control+Shift+N: show different.
-Control+Shift+R: show right to left.
-Control+Shift+D: show duplicates.
-Control+Shift+S: show singles.
+Control+Shift+L: %2.
+Control+Shift+E: %3.
+Control+Shift+N: %4.
+Control+Shift+R: %5.
+Control+Shift+D: %6.
+Control+Shift+S: %7.
 After each of these keys: Total Commander's status line with the shown and hidden counts.
 Synchronize button: a dialog with the copy directions and their target folders.
 @@
@@ -632,7 +633,7 @@ Left Arrow in the tree: closes the folder.
 
 ; Insert+F1 pressed twice: general help; %1 = version, %2 = key for the key list
 @msgTcAppHelp
-Total Commander JAWS scripts, version %1. The scripts shorten what is spoken in the file list and the folder tree, make Total Commander's dialogs, Lister, compare by content and synchronize directories usable, and add keys for columns, path and status lines. For the list of keys, press %2.
+Blind Commander by Nemoviz, version %1. The scripts shorten what is spoken in the file list and the folder tree, make Total Commander's dialogs, Lister, compare by content and synchronize directories usable, and add keys for columns, path and status lines. For the list of keys, press %2.
 @@
 
 ; Shown when the progress window text could not be read
