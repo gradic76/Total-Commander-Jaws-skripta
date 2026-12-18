@@ -33,7 +33,7 @@ JAWS skripte koje slijepim korisnicima JAWS for Windows omogućuju i olakšavaju
 
 ## Radni postupak
 
-- Instalacija za razvoj: `tools\deploy.ps1`. Kopira TOTALCMD64.*, dijelove TOTALCMD64_*.jss, jezične datoteke i .qs/.qsm u korisničku JAWS 2025 mapu (enu), upisuje samo naše retke u .jcf i prevodi. Dopušteno bez pitanja za TOTALCMD64*. Engleska jezična datoteka radi se iz .jsm: `tools\make-english-ini.ps1`.
+- Instalacija za razvoj: `tools\deploy.ps1`. Kopira TOTALCMD64.*, dijelove TOTALCMD64_*.jss i .qs/.qsm u korisničku JAWS 2025 mapu (enu), a jezične datoteke i HTML priručnike u njezinu podmapu BlindCommander (Gordan, 2026-12-18); upisuje samo naše retke u .jcf i prevodi. Dopušteno bez pitanja za TOTALCMD64*. Engleska jezična datoteka radi se iz .jsm: `tools\make-english-ini.ps1`.
 - Izmijenjenu .jkm JAWS učitava odmah, bez restarta i bez prevođenja, pri povratku u TC; isto i promijenjena .jsb (Gordan, 2026-12-18: isprobano s retkom Alt+Shift+K=TcSayPath; raniji zapis da treba restart bio je pogrešan).
 - Test izgovora: autor obriše povijest govora (Insert+Razmak, Shift+H), napravi test, kopira je (Insert+Razmak, Ctrl+H), a Claude čita međuspremnik. Izvor govora traži se probnom verzijom s oznakama (`deploy.ps1 -SourceDir` iz privremene mape).
 - Mjerenje prozora izvana (PowerShell, Win32/UIA/MSAA, snimke). Paziti: prozor razgovora prekriva desni dio TC-a, pa ondje JAWS-ov off-screen model nema teksta.
