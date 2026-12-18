@@ -26,10 +26,16 @@ foreach ($ext in "jss", "jsh", "jsm", "jsd") {
 }
 # Parts of the scripts, included by TOTALCMD64.jss (compiled together with it)
 Copy-Item (Join-Path $src "TOTALCMD64_*.jss") $dest -Force
-# Language files and Quick Settings (Insert+V)
-Copy-Item (Join-Path $src "TOTALCMD64.*.ini") $dest -Force
-# HTML manuals, opened by Insert+F1 pressed twice (tools\make-manual-html.ps1)
-Copy-Item (Join-Path $src "TOTALCMD64.*.html") $dest -Force
+# Language files and HTML manuals (Insert+F1 pressed twice, tools\make-manual-html.ps1) go
+# into the scripts' own subfolder (tcDataFolder in TOTALCMD64.jsh, 2026-12-18); copies left
+# in the settings folder itself by earlier versions are removed (only TOTALCMD64.<xx>.ini and
+# .html, the language files, so TOTALCMD64.jcf and the rest stay).
+$data = Join-Path $dest "BlindCommander"
+New-Item -ItemType Directory -Force $data | Out-Null
+Copy-Item (Join-Path $src "TOTALCMD64.*.ini") $data -Force
+Copy-Item (Join-Path $src "TOTALCMD64.*.html") $data -Force
+Get-ChildItem $dest -File | Where-Object { $_.Name -match '^TOTALCMD64\.[a-z]{2}\.(ini|html)$' } | Remove-Item -Force
+# Quick Settings (Insert+V)
 foreach ($ext in "qs", "qsm") { Copy-Item (Join-Path $src "TOTALCMD64.$ext") $dest -Force }
 
 # Key map: the Insert marking key depends on the profile.
