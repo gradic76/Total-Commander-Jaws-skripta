@@ -3,7 +3,7 @@
 
 const
 	; Script set version, spoken by Insert+Q
-	tcScriptVersion = "0.1.0",
+	tcScriptVersion = "1.0.0",
 
 	; Window classes, measured on Total Commander 11.56 x64
 	wcTcMain = "TTOTAL_CMD",
