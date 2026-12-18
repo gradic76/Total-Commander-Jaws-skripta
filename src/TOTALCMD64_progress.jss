@@ -142,37 +142,31 @@ return 0
 EndFunction
 
 void function TcAnnounceProgressStep (handle hDlg)
-; Speaks the total percent and the current file name each time the total
-; passes another tcProgressAnnounceStep percent.
+; Speaks the current file name and the total percent every tcProgressIntervalTicks while the
+; progress window has the focus: the same rhythm and order as the NVDA add-on (author,
+; 2026-12-10; before, every 10 % of the total).
 var
 	string sTotalPct,
 	string sFilePct,
 	string sCounts,
 	string sTime,
-	string sFileName,
-	int nStep
+	string sFileName
 if !TcParseProgress (hDlg, sTotalPct, sFilePct, sCounts, sTime, sFileName)
 || !sTotalPct then
 	return
 endIf
-let nStep = TcPercentValue (sTotalPct) / tcProgressAnnounceStep
 if hDlg != ghTcProgressDlg then
-	; new progress window: remember the starting step without speaking
+	; new progress window: the first report comes after one interval
 	let ghTcProgressDlg = hDlg
-	let giTcProgressStep = nStep
 	let giTcProgressSpokenTick = GetTickCount ()
 	return
 endIf
-; On fast jobs several steps pass per second; keep a minimum gap between
-; announcements so each one can be heard to the end.
-if nStep > giTcProgressStep
-&& GetTickCount () - giTcProgressSpokenTick >= tcProgressMinGapTicks then
-	let giTcProgressStep = nStep
+if GetTickCount () - giTcProgressSpokenTick >= tcProgressIntervalTicks then
 	let giTcProgressSpokenTick = GetTickCount ()
 	; A newer announcement replaces an unfinished older one, so speech never lags behind.
 	StopSpeech ()
 	if sFileName then
-		SayMessage (OT_STATUS, FormatString (TcMsg ("msgTcProgressTotal", msgTcProgressTotal), sTotalPct) + ", " + sFileName)
+		SayMessage (OT_STATUS, sFileName + ", " + FormatString (TcMsg ("msgTcProgressTotal", msgTcProgressTotal), sTotalPct))
 	else
 		SayMessage (OT_STATUS, FormatString (TcMsg ("msgTcProgressTotal", msgTcProgressTotal), sTotalPct))
 	endIf

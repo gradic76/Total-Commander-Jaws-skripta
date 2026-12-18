@@ -85,3 +85,9 @@ JAWS skripte koje slijepim korisnicima JAWS for Windows omogućuju i olakšavaju
 5. Riješeno 2026-11-18: skripta radi s tvorničkim postavkama TC-a; installer ih ne dira. Preporučene postavke (npr. TitleExtraText) samo kao neobavezna preporuka u dokumentaciji.
 6. Alat za instalacijski program: prijedlog Inno Setup (besplatan, čitljiv s JAWS-om, podržava hrvatski i engleski). Treba potvrditi da se kompajliranje skripti (scompile.exe) može pouzdano pozvati iz njega.
 7. Tko testira na drugim računalima i verzijama JAWS-a prije objave.
+
+## Bilješke izdanja i obraćanje korisniku (2026-12-12)
+
+Kad program dobije stranicu na nemoviz.org, ona svaki sat čita izdanja s GitHuba i iz bilješki zadnjih pet izdanja doslovno slaže Što je novo (hr i en). Zato:
+- Bilješke izdanja na GitHubu pišu se u obliku: `## Hrvatski` pa natuknice (`- ...`), zatim `## English` pa natuknice; ostali jezici smiju svoj `##` odjeljak. Svako izdanje treba barem jednu natuknicu u oba jezika.
+- README, pomoć, Što je novo i bilješke izdanja obraćaju se korisniku s "vi" (Skladiste\protokoli\lokalizacija.md, odjeljak Obraćanje korisniku: obraćanje skupini, ne službeno persiranje). Postojeći tekstovi prelaze kad se ionako mijenjaju; prije objave na webu prepravi zadnjih pet bilješki izdanja, uz Gordanovu potvrdu.

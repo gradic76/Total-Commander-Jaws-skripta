@@ -336,12 +336,10 @@ const
 	tcMinusCaption = "-",
 	; Find Files: the folder browse button caption
 	tcBrowseCaption = ">>",
-	; Progress window: automatic announcement every N percent of the total,
-	; checked at most once per this many milliseconds
-	tcProgressAnnounceStep = 10,
+	; Progress window: automatic report of the file and the total every this many milliseconds
+	; (author, 2026-12-10: the same as the NVDA add-on), checked once per tcProgressCheckTicks
+	tcProgressIntervalTicks = 25000,
 	tcProgressCheckTicks = 1000,
-	; minimum time between two announcements (an announcement takes 3 to 4 s to speak)
-	tcProgressMinGapTicks = 6000,
 	; Max screen lines read from the progress window
 	tcProgressMaxLines = 12,
 
@@ -356,7 +354,6 @@ globals
 	handle ghTcBgNo,
 	; Progress window announcement state
 	handle ghTcProgressDlg,
-	int giTcProgressStep,
 	int giTcProgressTimer,
 	int giTcProgressSpokenTick,
 	; File list: time the last mark change was spoken
