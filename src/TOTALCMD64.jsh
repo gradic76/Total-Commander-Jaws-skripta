@@ -3,7 +3,7 @@
 
 const
 	; Script set version, spoken by Insert+Q
-	tcScriptVersion = "0.1 dev",
+	tcScriptVersion = "0.1.0",
 
 	; Window classes, measured on Total Commander 11.56 x64
 	wcTcMain = "TTOTAL_CMD",
@@ -47,6 +47,8 @@ const
 	tcMessagesSection = "Messages",
 	tcLanguageFilePrefix = "TOTALCMD64.",
 	tcLanguageFileSuffix = ".ini",
+	; the HTML manual beside the language files (toolsmake-manual-html.ps1)
+	tcManualSuffix = ".html",
 	tcLineBreakMark = "\\n",
 	; GetScriptKeyName joins the keys of a script with this
 	tcKeyOrSep = " OR ",
